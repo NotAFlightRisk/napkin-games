@@ -85,7 +85,8 @@
     }
   }
 
-  const join = () => goto(`/join/${code.toUpperCase()}`);
+  // join links have no route of their own, the host serves one page for all of them
+  const join = () => location.assign(`/join/${code.toUpperCase()}`);
 </script>
 
 <svelte:head>
