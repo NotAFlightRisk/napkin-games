@@ -2,7 +2,7 @@
   "name": "napkin-games",
   "version": "0.0.0",
   "private": true,
-  "description": "Battleships and the other paper games, on one phone, two phones or against the computer",
+  "description": "Battleships, Dots and Boxes and the other paper games, on one phone, across phones or against the computer",
   "homepage": "https://napkin.peng.ly",
   "license": "MIT",
   "type": "module",

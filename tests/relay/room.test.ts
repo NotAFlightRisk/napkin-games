@@ -163,7 +163,9 @@ describe('ringing a room', () => {
     async (odd) => {
       const { code, token } = await open();
       const phone = await dial(code, { token, ...odd });
-      expect(phone.inbox).toEqual([{ t: 'version', protocol: PROTOCOL, rules: 1 }]);
+      expect(phone.inbox).toEqual([
+        { t: 'version', protocol: PROTOCOL, rules: 1, game: 'battleships' }
+      ]);
       expect(phone.closed).toBe(CLOSE.version);
     }
   );

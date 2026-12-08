@@ -51,6 +51,9 @@
   --game: light-dark(oklch(30% 0.1 262), oklch(26% 0.08 262));
   --on-game: oklch(97% 0.01 245);
   --on-game-muted: oklch(80% 0.04 250);
+  --paper: light-dark(oklch(96.5% 0.02 88), oklch(27% 0.03 75));
+  --on-paper: light-dark(oklch(30% 0.1 262), oklch(94% 0.02 88));
+  --on-paper-muted: light-dark(oklch(45% 0.06 258), oklch(78% 0.03 85));
   --sea: light-dark(oklch(95.5% 0.02 238), oklch(22.5% 0.055 258));
   --grid-line: light-dark(oklch(80% 0.04 245), oklch(36% 0.06 256));
   --ship: light-dark(oklch(52% 0.07 255), oklch(64% 0.065 250));

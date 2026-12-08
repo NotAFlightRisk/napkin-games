@@ -2,26 +2,33 @@
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import Notice from '#lib/ui/Notice.svelte';
-  import { liveMatches, newMatch } from '#lib/games/battleships/match.svelte.ts';
+  import * as battleships from '#lib/games/battleships/match.svelte.ts';
   import { DEFAULT_RULES } from '#lib/games/battleships/rules.ts';
+  import * as dots from '#lib/games/dots-and-boxes/match.svelte.ts';
+  import { DEFAULT_RULES as DOTS_RULES } from '#lib/games/dots-and-boxes/rules.ts';
+  import { GAMES, isGame, playPath, type GameKey } from '#lib/games/index.ts';
   import { CODE_PATTERN, LIMITS } from '#lib/net/protocol.ts';
-  import { save } from '#lib/store/db.svelte.ts';
+  import { live, save, type Saved } from '#lib/store/db.svelte.ts';
   import { cleanName, otherColour, saveSettings, settings } from '#lib/store/settings.svelte.ts';
 
   let code = $state('');
   let secret = $state('');
+  let game: GameKey = $state('battleships');
   let ready = $state(false);
   let busy = $state(false);
   let problem = $state('');
 
   const valid = $derived(CODE_PATTERN.test(code));
+  const title = $derived(GAMES[game].title);
 
   onMount(async () => {
     code = (location.pathname.split('/')[2] ?? '').toUpperCase();
     secret = location.hash.slice(1);
-    const known = await liveMatches().catch(() => []);
-    const mine = known.find((game) => game.room?.code === code);
-    if (mine) return goto(`/battleships/play?game=${mine.id}`, { replaceState: true });
+    const asked = new URLSearchParams(location.search).get('game');
+    if (isGame(asked)) game = asked;
+    const known = await live<Saved & { room?: { code: string } }>().catch(() => []);
+    const mine = known.find((saved) => saved.room?.code === code && isGame(saved.game));
+    if (mine) return goto(playPath(mine.game as GameKey, mine.id), { replaceState: true });
     ready = true;
   });
 
@@ -29,16 +36,28 @@
     event.preventDefault();
     busy = true;
     saveSettings();
-    const record = newMatch({
-      mode: 'online',
-      rules: DEFAULT_RULES,
-      names: ['', cleanName(settings.name) || 'Player 2'],
-      colours: [otherColour(settings.colour), settings.colour],
-      room: { code, secret, host: false }
-    });
+    const name = cleanName(settings.name);
+    const room = { code, secret, host: false };
+    const record =
+      game === 'battleships'
+        ? battleships.newMatch({
+            mode: 'online',
+            rules: DEFAULT_RULES,
+            names: ['', name || 'Player 2'],
+            colours: [otherColour(settings.colour), settings.colour],
+            room
+          })
+        : dots.newMatch({
+            mode: 'online',
+            rules: DOTS_RULES,
+            seats: 2,
+            names: dots.guestNames(name),
+            colour: settings.colour,
+            room
+          });
     try {
       await save(record);
-      await goto(`/battleships/play?game=${record.id}`, { replaceState: true });
+      await goto(playPath(game, record.id), { replaceState: true });
     } catch {
       problem = "Couldn't save the game on this phone. Its storage might be full.";
       busy = false;
@@ -47,13 +66,10 @@
 </script>
 
 <svelte:head>
-  <title>Join a game of Battleships</title>
-  <meta
-    name="description"
-    content="Someone's invited you to a game of Battleships. Tap join to play."
-  />
-  <meta property="og:title" content="Fancy a game of Battleships?" />
-  <meta property="og:description" content="Battleships on two phones. Tap the link to join." />
+  <title>Join a game on Napkin Games</title>
+  <meta name="description" content="Someone's invited you to a game. Tap join to play." />
+  <meta property="og:title" content="Fancy a game?" />
+  <meta property="og:description" content="Paper games across phones. Tap the link to join." />
   <meta property="og:image" content="https://napkin.peng.ly/og.png" />
   <meta name="robots" content="noindex" />
 </svelte:head>
@@ -61,10 +77,10 @@
 {#if ready && !valid}
   <Notice heading="h1" title="That code doesn't look right">
     <p>Codes are five letters and numbers, like K7QXD. Check it with whoever sent it.</p>
-    <a class="button primary" href="/battleships">Go to Battleships</a>
+    <a class="button primary" href={GAMES[game].path}>Go to {title}</a>
   </Notice>
 {:else if ready}
-  <Notice heading="h1" title="Fancy a game of Battleships?">
+  <Notice heading="h1" title="Fancy a game of {title}?">
     <p>
       {secret
         ? "You've been sent an invite. Pop your name in so they know it's you."

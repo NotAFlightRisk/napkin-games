@@ -1,20 +1,24 @@
-<script lang="ts">
-  import { onMount } from 'svelte';
-  import Table from './Table.svelte';
+<script lang="ts" generics="M extends { start(): void; stop(): void }">
+  import { onMount, type Snippet } from 'svelte';
   import Notice from '#lib/ui/Notice.svelte';
-  import { loadMatch, Match } from '../match.svelte.ts';
   import { report } from '#lib/report.ts';
 
-  let { id }: { id: string } = $props();
+  type Props = {
+    id: string;
+    home: string;
+    open: (id: string) => Promise<M | undefined>;
+    children: Snippet<[M]>;
+  };
+  let { id, home, open, children }: Props = $props();
 
-  let match: Match | undefined = $state();
+  let match: M | undefined = $state();
   let problem: 'missing' | 'elsewhere' | undefined = $state();
   let release: (() => void) | undefined;
 
   async function begin() {
-    const record = await loadMatch(id).catch(report);
-    if (!record) return void (problem = 'missing');
-    match = new Match(record);
+    const found = await open(id).catch(report);
+    if (!found) return void (problem = 'missing');
+    match = found;
     match.start();
   }
 
@@ -45,11 +49,11 @@
 </script>
 
 {#if match}
-  <Table {match} />
+  {@render children(match)}
 {:else if problem === 'missing'}
   <Notice heading="h1" title="Can't find that game">
     <p>It isn't saved on this phone. A game lives on the phones it's played on.</p>
-    <a class="button primary" href="/battleships">Start a new one</a>
+    <a class="button primary" href={home}>Start a new one</a>
   </Notice>
 {:else if problem === 'elsewhere'}
   <Notice heading="h1" title="This game's open in another tab">

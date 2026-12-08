@@ -174,7 +174,8 @@ export class Room extends DurableObject<Env> {
     if (!this.#exists()) return this.#hangUp(ws, { t: 'gone' });
     const room = this.#room();
     if (VERSIONED.some((key) => hello[key] !== room[key])) {
-      return this.#hangUp(ws, { t: 'version', protocol: room.protocol, rules: room.rules });
+      const { protocol, rules, game } = room;
+      return this.#hangUp(ws, { t: 'version', protocol, rules, game });
     }
     const guest = { name: tidy(hello.name), since: hello.since };
     const mine = this.#seats().find(({ token }) => token === hello.token);

@@ -55,7 +55,7 @@ export type ServerMessage =
   | { t: 'full' }
   | { t: 'gone' }
   | { t: 'swapped' }
-  | { t: 'version'; protocol: number; rules: number }
+  | { t: 'version'; protocol: number; rules: number; game: string }
   | { t: 'error'; why: 'too-big' | 'too-fast' | 'log-full' | 'bad' };
 
 /** Close codes the relay uses when it hangs up on purpose */

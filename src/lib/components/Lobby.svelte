@@ -1,23 +1,38 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import Qr from '#lib/components/Qr.svelte';
   import Icon from '#lib/ui/Icon.svelte';
+  import { GAMES, joinPath, type GameKey } from '#lib/games/index.ts';
 
   type Knock = { id: string; name: string };
   type Props = {
+    game: GameKey;
     code: string;
     secret: string;
     knocks: Knock[];
+    heading?: string;
     onadmit: (id: string) => void;
     onrefuse: (id: string) => void;
+    children?: Snippet;
   };
-  let { code, secret, knocks, onadmit, onrefuse }: Props = $props();
+  let {
+    game,
+    code,
+    secret,
+    knocks,
+    heading = 'Get the other phone in',
+    onadmit,
+    onrefuse,
+    children
+  }: Props = $props();
 
-  const link = $derived(`${location.origin}/join/${code}#${secret}`);
+  const title = $derived(GAMES[game].title);
+  const link = $derived(`${location.origin}${joinPath(game, code)}#${secret}`);
   const canShare = 'share' in navigator;
   let copied = $state(false);
 
   async function share() {
-    const invite = { title: 'Battleships', text: 'Fancy a game of Battleships?', url: link };
+    const invite = { title, text: `Fancy a game of ${title}?`, url: link };
     if (canShare) return navigator.share(invite).catch(() => {});
     await navigator.clipboard.writeText(link);
     copied = true;
@@ -42,7 +57,9 @@
     </div>
   {/each}
 
-  <h2 id="lobby">Get the other phone in</h2>
+  <h2 id="lobby">{heading}</h2>
+
+  {@render children?.()}
 
   <div class="qr">
     <Qr text={link} label="QR code that opens the invite link" />
@@ -55,7 +72,7 @@
   </button>
 
   <div class="code">
-    <p class="hint">Or they can type this code on the Battleships page</p>
+    <p class="hint">Or they can type this code on the {title} page</p>
     <p class="letters" aria-label="Code {code.split('').join(' ')}">{code}</p>
   </div>
 </section>
