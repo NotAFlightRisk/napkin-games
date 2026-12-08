@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answer, layoutCells, type Layout } from '#lib/games/sea-battle/board.ts';
+import { answer, layoutCells, type Layout } from '#lib/games/battleships/board.ts';
 import {
   apply,
   hitsBy,
@@ -9,8 +9,8 @@ import {
   type Move,
   type Seat,
   type State
-} from '#lib/games/sea-battle/game.ts';
-import { DEFAULT_RULES, FLEETS, PRESETS, type Rules } from '#lib/games/sea-battle/rules.ts';
+} from '#lib/games/battleships/game.ts';
+import { DEFAULT_RULES, FLEETS, PRESETS, type Rules } from '#lib/games/battleships/rules.ts';
 
 const rows: Layout = [0, 20, 40, 60, 80].map((at) => ({ at, across: true }));
 const ships = layoutCells(FLEETS.classic, rows, 'yes')!;

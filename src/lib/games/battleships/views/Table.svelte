@@ -172,7 +172,7 @@
   });
 
   $effect(() => {
-    if (record.nextId) void goto(`/sea-battle/play?game=${record.nextId}`, { replaceState: true });
+    if (record.nextId) void goto(`/battleships/play?game=${record.nextId}`, { replaceState: true });
   });
 
   function back() {
@@ -182,7 +182,7 @@
   }
 
   function playAgain() {
-    if (online && game.left !== undefined) return goto('/sea-battle');
+    if (online && game.left !== undefined) return goto('/battleships');
     return match.rematch();
   }
 
@@ -193,7 +193,7 @@
 
   async function cancel() {
     await match.forget();
-    await goto('/sea-battle');
+    await goto('/battleships');
   }
 
   async function end() {
@@ -217,7 +217,7 @@
   <header class="top">
     <a class="icon" href="/" aria-label="Home"><Icon name="back" /></a>
     <div class="title">
-      <h1>Sea Battle</h1>
+      <h1>Battleships</h1>
       <p>{rulesLabel(record.rules)} rules</p>
     </div>
     {#if game.phase === 'placing' || game.phase === 'playing'}
@@ -246,7 +246,7 @@
             Play it here
           </button>
         {:else}
-          <a class="button primary" href="/sea-battle">Start a new game</a>
+          <a class="button primary" href="/battleships">Start a new game</a>
         {/if}
       </Notice>
     {:else if status.kind === 'version'}

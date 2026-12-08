@@ -23,7 +23,7 @@ import { track } from '#lib/plausible.ts';
 import { report } from '#lib/report.ts';
 import type { Colour } from '#lib/store/settings.svelte.ts';
 
-export const GAME = 'sea-battle';
+export const GAME = 'battleships';
 export type Mode = 'computer' | 'local' | 'online';
 export type Room = { code: string; secret: string; token?: string; host: boolean };
 type Outgoing = { cid: string; body: Move };

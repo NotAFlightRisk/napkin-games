@@ -66,7 +66,7 @@ jobs:
         run: |
           docker run -d --name ci -p 127.0.0.1:8080:8080 napkin-games:ci
           for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:8080/sea-battle > /dev/null \
+            if curl -fsS http://127.0.0.1:8080/battleships > /dev/null \
               && curl -fsS http://127.0.0.1:8080/join/ABCDE | grep -q 'Join a game'; then
               echo "up after ${i}s"
               exit 0

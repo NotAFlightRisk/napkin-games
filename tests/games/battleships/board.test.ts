@@ -6,8 +6,8 @@ import {
   randomLayout,
   waterRound,
   type Layout
-} from '#lib/games/sea-battle/board.ts';
-import { FLEETS, PRESETS, type Touch } from '#lib/games/sea-battle/rules.ts';
+} from '#lib/games/battleships/board.ts';
+import { FLEETS, PRESETS, type Touch } from '#lib/games/battleships/rules.ts';
 
 const touches: Touch[] = ['yes', 'corners', 'no'];
 const cellsOf = (ships: { size: number }[]) => ships.reduce((sum, ship) => sum + ship.size, 0);

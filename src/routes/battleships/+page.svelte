@@ -3,17 +3,17 @@
   import { onMount } from 'svelte';
   import Choice from '#lib/ui/Choice.svelte';
   import Icon from '#lib/ui/Icon.svelte';
-  import RulesSheet from '#lib/games/sea-battle/views/RulesSheet.svelte';
-  import { LEVELS } from '#lib/games/sea-battle/describe.ts';
-  import type { Level } from '#lib/games/sea-battle/ai.ts';
-  import { hostMatch, newMatch, type Mode } from '#lib/games/sea-battle/match.svelte.ts';
-  import { DEFAULT_RULES, isRules, rulesLabel, type Rules } from '#lib/games/sea-battle/rules.ts';
+  import RulesSheet from '#lib/games/battleships/views/RulesSheet.svelte';
+  import { LEVELS } from '#lib/games/battleships/describe.ts';
+  import type { Level } from '#lib/games/battleships/ai.ts';
+  import { hostMatch, newMatch, type Mode } from '#lib/games/battleships/match.svelte.ts';
+  import { DEFAULT_RULES, isRules, rulesLabel, type Rules } from '#lib/games/battleships/rules.ts';
   import { CODE_LENGTH, CODE_PATTERN, LIMITS } from '#lib/net/protocol.ts';
   import { track } from '#lib/plausible.ts';
   import { save } from '#lib/store/db.svelte.ts';
   import { cleanName, otherColour, saveSettings, settings } from '#lib/store/settings.svelte.ts';
 
-  const KEY = 'napkin:sea-battle';
+  const KEY = 'napkin:battleships';
 
   let mode: Mode = $state('computer');
   let level: Level = $state('easy');
@@ -75,7 +75,7 @@
             });
       await save(record);
       track('Game started', { mode });
-      await goto(`/sea-battle/play?game=${record.id}`);
+      await goto(`/battleships/play?game=${record.id}`);
     } catch {
       problem =
         mode === 'online'
@@ -90,22 +90,22 @@
 </script>
 
 <svelte:head>
-  <title>Sea Battle: play battleships online, on one phone or against the computer</title>
+  <title>Battleships: play online, on one phone or against the computer</title>
   <meta
     name="description"
     content="Free battleships for two phones, one phone or you against the computer. Classic, 1967, Russian and German rules. No ads, no account."
   />
-  <link rel="canonical" href="https://napkin.peng.ly/sea-battle" />
+  <link rel="canonical" href="https://napkin.peng.ly/battleships" />
 </svelte:head>
 
 <div class="page">
   <header>
     <a class="back" href="/" aria-label="Home"><Icon name="back" /></a>
-    <h1>Sea Battle</h1>
+    <h1>Battleships</h1>
   </header>
 
   <main>
-    <p class="intro">Battleships on a 10 by 10 grid. Sink their fleet before they sink yours.</p>
+    <p class="intro">A 10 by 10 grid each. Sink their fleet before they sink yours.</p>
 
     <Choice legend="Who are you playing?" stacked options={modes} bind:value={mode} />
 
@@ -291,6 +291,7 @@
     }
 
     input {
+      min-width: 0;
       font-family: var(--font-mono);
       letter-spacing: 0.2em;
       text-transform: uppercase;

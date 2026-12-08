@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { computerLayout, nextShot, type Level, type Seen } from '#lib/games/sea-battle/ai.ts';
+import { computerLayout, nextShot, type Level, type Seen } from '#lib/games/battleships/ai.ts';
 import {
   SIZE,
   answer,
@@ -12,7 +12,7 @@ import {
   waterRound,
   type Answer,
   type Random
-} from '#lib/games/sea-battle/board.ts';
+} from '#lib/games/battleships/board.ts';
 import {
   DEFAULT_RULES,
   FLEETS,
@@ -20,7 +20,7 @@ import {
   fleetOf,
   type Rules,
   type Touch
-} from '#lib/games/sea-battle/rules.ts';
+} from '#lib/games/battleships/rules.ts';
 import { seeded } from '../../helpers/random.ts';
 
 const levels: Level[] = ['easy', 'medium', 'hard'];

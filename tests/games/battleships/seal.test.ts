@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { answer, layoutCells, randomLayout, type Answer } from '#lib/games/sea-battle/board.ts';
-import { check, seal } from '#lib/games/sea-battle/seal.ts';
-import { DEFAULT_RULES, FLEETS } from '#lib/games/sea-battle/rules.ts';
+import { answer, layoutCells, randomLayout, type Answer } from '#lib/games/battleships/board.ts';
+import { check, seal } from '#lib/games/battleships/seal.ts';
+import { DEFAULT_RULES, FLEETS } from '#lib/games/battleships/rules.ts';
 
 const fleet = FLEETS.classic;
 const layout = randomLayout(fleet, 'yes');

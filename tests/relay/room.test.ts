@@ -24,8 +24,8 @@ interface Phone {
   say(message: ClientMessage | string): void;
 }
 
-const NEW_ROOM: NewRoom = { game: 'sea-battle', seats: 2, protocol: PROTOCOL, rules: 1 };
-const HELLO: Hello = { since: 0, protocol: PROTOCOL, game: 'sea-battle', rules: 1, name: 'Ada' };
+const NEW_ROOM: NewRoom = { game: 'battleships', seats: 2, protocol: PROTOCOL, rules: 1 };
+const HELLO: Hello = { since: 0, protocol: PROTOCOL, game: 'battleships', rules: 1, name: 'Ada' };
 const ELSEWHERE = '198.51.100.7';
 const UPGRADE = { headers: { Upgrade: 'websocket' } };
 

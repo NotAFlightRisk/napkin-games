@@ -1,4 +1,4 @@
-export const PROTOCOL = 1;
+export const PROTOCOL = 2;
 
 /** No 0, O, 1, I or L, so a code read out loud can't be misheard */
 export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';

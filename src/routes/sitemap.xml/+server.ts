@@ -1,6 +1,6 @@
 export const prerender = true;
 
-const PAGES = ['/', '/sea-battle', '/about'];
+const PAGES = ['/', '/battleships', '/about'];
 
 export function GET() {
   const urls = PAGES.map((path) => `<url><loc>https://napkin.peng.ly${path}</loc></url>`);
