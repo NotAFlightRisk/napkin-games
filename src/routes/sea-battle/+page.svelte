@@ -1,0 +1,312 @@
+<script lang="ts">
+  import { goto } from '$app/navigation';
+  import { onMount } from 'svelte';
+  import Choice from '#lib/ui/Choice.svelte';
+  import Icon from '#lib/ui/Icon.svelte';
+  import RulesSheet from '#lib/games/sea-battle/views/RulesSheet.svelte';
+  import { LEVELS } from '#lib/games/sea-battle/describe.ts';
+  import type { Level } from '#lib/games/sea-battle/ai.ts';
+  import { hostMatch, newMatch, type Mode } from '#lib/games/sea-battle/match.svelte.ts';
+  import { DEFAULT_RULES, isRules, rulesLabel, type Rules } from '#lib/games/sea-battle/rules.ts';
+  import { CODE_LENGTH, CODE_PATTERN, LIMITS } from '#lib/net/protocol.ts';
+  import { track } from '#lib/plausible.ts';
+  import { save } from '#lib/store/db.svelte.ts';
+  import { cleanName, otherColour, saveSettings, settings } from '#lib/store/settings.svelte.ts';
+
+  const KEY = 'napkin:sea-battle';
+
+  let mode: Mode = $state('computer');
+  let level: Level = $state('easy');
+  let rules: Rules = $state({ ...DEFAULT_RULES });
+  let second = $state('');
+  let rulesOpen = $state(false);
+  let busy = $state(false);
+  let problem = $state('');
+  let code = $state('');
+
+  onMount(() => {
+    try {
+      const last = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+      if (['computer', 'local', 'online'].includes(last.mode)) mode = last.mode;
+      if (last.level in LEVELS) level = last.level;
+      if (isRules(last.rules)) rules = last.rules;
+      second = typeof last.second === 'string' ? last.second : '';
+    } catch {
+      // first visit, defaults it is
+    }
+  });
+
+  const remember = () => localStorage.setItem(KEY, JSON.stringify({ mode, level, rules, second }));
+
+  const modes = [
+    { value: 'computer' as const, label: 'The computer', hint: 'On your own, no signal needed' },
+    { value: 'local' as const, label: 'This phone', hint: 'Pass it between you' },
+    { value: 'online' as const, label: 'Another phone', hint: 'Send a link, a QR code or a code' }
+  ];
+
+  const levels = Object.entries(LEVELS).map(([value, { label }]) => ({
+    value: value as Level,
+    label
+  }));
+
+  async function play() {
+    busy = true;
+    problem = '';
+    remember();
+    saveSettings();
+    const me = cleanName(settings.name);
+    const colours = [settings.colour, otherColour(settings.colour)] as [
+      typeof settings.colour,
+      typeof settings.colour
+    ];
+    try {
+      const record =
+        mode === 'online'
+          ? await hostMatch({ rules, names: [me || 'Player 1', ''], colours })
+          : newMatch({
+              mode,
+              rules,
+              level,
+              colours,
+              names:
+                mode === 'computer'
+                  ? [me || 'You', 'Computer']
+                  : [me || 'Player 1', cleanName(second) || 'Player 2']
+            });
+      await save(record);
+      track('Game started', { mode });
+      await goto(`/sea-battle/play?game=${record.id}`);
+    } catch {
+      problem =
+        mode === 'online'
+          ? "Couldn't reach the game server. Check your signal and try again."
+          : "Couldn't save the game on this phone. Its storage might be full.";
+      busy = false;
+    }
+  }
+
+  const join = () => goto(`/join/${code.toUpperCase()}`);
+</script>
+
+<svelte:head>
+  <title>Sea Battle: play battleships online, on one phone or against the computer</title>
+  <meta
+    name="description"
+    content="Free battleships for two phones, one phone or you against the computer. Classic, 1967, Russian and German rules. No ads, no account."
+  />
+  <link rel="canonical" href="https://napkin.peng.ly/sea-battle" />
+</svelte:head>
+
+<div class="page">
+  <header>
+    <a class="back" href="/" aria-label="Home"><Icon name="back" /></a>
+    <h1>Sea Battle</h1>
+  </header>
+
+  <main>
+    <p class="intro">Battleships on a 10 by 10 grid. Sink their fleet before they sink yours.</p>
+
+    <Choice legend="Who are you playing?" stacked options={modes} bind:value={mode} />
+
+    {#if mode === 'computer'}
+      <div class="detail">
+        <Choice legend="How good is it?" options={levels} bind:value={level} />
+        <p class="hint">{LEVELS[level].hint}.</p>
+      </div>
+    {:else if mode === 'local'}
+      <div class="detail names">
+        <label>
+          <span>Player 1</span>
+          <input bind:value={settings.name} maxlength={LIMITS.nameLength} placeholder="Player 1" />
+        </label>
+        <label>
+          <span>Player 2</span>
+          <input bind:value={second} maxlength={LIMITS.nameLength} placeholder="Player 2" />
+        </label>
+      </div>
+    {:else}
+      <div class="detail names">
+        <label>
+          <span>Your name, so they know it's you</span>
+          <input bind:value={settings.name} maxlength={LIMITS.nameLength} placeholder="Player 1" />
+        </label>
+      </div>
+    {/if}
+
+    <button type="button" class="rules" onclick={() => (rulesOpen = true)}>
+      <span class="what">Rules</span>
+      <span class="which">{rulesLabel(rules)}</span>
+      <Icon name="gear" />
+    </button>
+
+    <form
+      class="code"
+      onsubmit={(event) => {
+        event.preventDefault();
+        join();
+      }}
+    >
+      <label for="code">Got a code from someone?</label>
+      <div class="row">
+        <input
+          id="code"
+          bind:value={code}
+          maxlength={CODE_LENGTH}
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          placeholder="K7QXD"
+        />
+        <button class="button" disabled={!CODE_PATTERN.test(code.toUpperCase())}>Join</button>
+      </div>
+    </form>
+  </main>
+
+  <footer>
+    {#if problem}<p class="problem" role="alert">{problem}</p>{/if}
+    <button type="button" class="button primary" disabled={busy} onclick={play}>
+      {busy ? 'Setting up' : 'Play'}
+    </button>
+  </footer>
+</div>
+
+<RulesSheet bind:open={rulesOpen} bind:rules computer={mode === 'computer'} onchange={remember} />
+
+<style>
+  .page {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-5);
+    min-height: 100dvh;
+    max-width: var(--page);
+    margin: 0 auto;
+    padding: max(var(--space-3), env(safe-area-inset-top)) var(--gutter) 0;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+
+    h1 {
+      font-size: var(--step-2);
+      font-weight: 850;
+    }
+  }
+
+  .back {
+    display: grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    margin-left: calc(var(--space-3) * -1);
+    border-radius: 50%;
+    color: var(--text-muted);
+
+    &:hover {
+      background: var(--surface-sunken);
+      color: var(--text);
+    }
+  }
+
+  main {
+    display: grid;
+    align-content: start;
+    gap: var(--space-5);
+  }
+
+  .intro {
+    color: var(--text-muted);
+  }
+
+  .detail {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .hint {
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .names {
+    gap: var(--space-4);
+
+    label {
+      display: grid;
+      gap: var(--space-2);
+      font-size: var(--step--1);
+      font-weight: 650;
+      color: var(--text-muted);
+    }
+  }
+
+  input {
+    min-height: var(--tap);
+    padding: 0 var(--space-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-m);
+    background: var(--surface-raised);
+    font-size: var(--step-0);
+  }
+
+  .rules {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 3.5rem;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--surface-raised);
+    text-align: start;
+
+    .what {
+      color: var(--text-muted);
+    }
+
+    .which {
+      flex: 1;
+      font-weight: 700;
+    }
+  }
+
+  .code {
+    display: grid;
+    gap: var(--space-2);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+
+    label {
+      font-size: var(--step--1);
+      font-weight: 650;
+      color: var(--text-muted);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: var(--space-2);
+    }
+
+    input {
+      font-family: var(--font-mono);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+  }
+
+  footer {
+    position: sticky;
+    bottom: 0;
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4) 0 max(var(--space-4), env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--surface) 75%, transparent);
+  }
+
+  .problem {
+    color: var(--danger);
+    font-size: var(--step--1);
+  }
+</style>
