@@ -10,21 +10,21 @@ const read = (): Record<string, Tally> => {
   }
 };
 
-/** The same two people share a running score, whoever hosted */
-const pairOf = (names: string[]) =>
+/** The same people share a running score, whoever hosted */
+const groupOf = (names: string[]) =>
   [...names]
     .map((name) => name.toLowerCase())
     .sort()
     .join(' / ');
 
-export function scoreFor(names: [string, string]): [number, number] {
-  const tally = read()[pairOf(names)] ?? {};
-  return [tally[names[0].toLowerCase()] ?? 0, tally[names[1].toLowerCase()] ?? 0];
+export function scoreFor<T extends string[]>(names: [...T]) {
+  const tally = read()[groupOf(names)] ?? {};
+  return names.map((name) => tally[name.toLowerCase()] ?? 0) as { [K in keyof T]: number };
 }
 
-export function addWin(names: [string, string], winner: 0 | 1) {
+export function addWin(names: string[], winner: number) {
   const scores = read();
-  const key = pairOf(names);
+  const key = groupOf(names);
   const name = names[winner].toLowerCase();
   scores[key] = { ...scores[key], [name]: (scores[key]?.[name] ?? 0) + 1 };
   localStorage.setItem(KEY, JSON.stringify(scores));

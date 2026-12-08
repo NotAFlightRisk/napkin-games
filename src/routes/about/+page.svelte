@@ -6,10 +6,10 @@
 </script>
 
 <svelte:head>
-  <title>About Napkin Games: how to play Battleships, and what we keep</title>
+  <title>About Napkin Games: how to play Battleships and Dots and Boxes, and what we keep</title>
   <meta
     name="description"
-    content="How to play Battleships, how the two-phone games work, and the very short list of what Napkin Games keeps about you."
+    content="How to play Battleships and Dots and Boxes, how the games across phones work, and the very short list of what Napkin Games keeps about you."
   />
   <link rel="canonical" href="https://napkin.peng.ly/about" />
 </svelte:head>
@@ -24,9 +24,9 @@
     <section aria-labelledby="what">
       <h2 id="what">What's this?</h2>
       <p>
-        The games you used to play on the back of a napkin, on your phone instead. Battleships is
-        the first one. It's free, there are no ads and there's no account, and the computer and
-        pass-the-phone games work with no signal at all.
+        The games you used to play on the back of a napkin, on your phone instead. Battleships and
+        Dots and Boxes so far. It's free, there are no ads and there's no account, and the computer
+        and pass-the-phone games work with no signal at all.
       </p>
     </section>
 
@@ -44,8 +44,22 @@
       </p>
     </section>
 
+    <section aria-labelledby="dots">
+      <h2 id="dots">How to play Dots and Boxes</h2>
+      <p>
+        Take turns drawing a line between two dots next to each other. Draw the fourth side of a box
+        and it's yours, and you go again. When every box is taken, whoever has the most wins.
+      </p>
+      <p>
+        It's for two to four players. The trick is not drawing the third side of a box, since that
+        hands it to whoever's next. Late in the game everyone runs out of safe lines, and the player
+        who has to open the long chains usually loses. Swedish and Icelandic rules start with some
+        edges already drawn.
+      </p>
+    </section>
+
     <section aria-labelledby="phones">
-      <h2 id="phones">Playing on two phones</h2>
+      <h2 id="phones">Playing across phones</h2>
       <p>
         One of you starts a game and sends the other a link, a QR code or a five letter code. A link
         or QR code gets them straight in. With the code, you'll be asked to let them in, so a
@@ -59,7 +73,8 @@
       </p>
       <p>
         If a phone drops signal or gets locked, the game waits and picks up where it left off. After
-        five minutes away, the other player can call it a day.
+        five minutes away, the other player can call it a day. In Dots and Boxes, with three or four
+        of you, the rest can carry on without them instead.
       </p>
     </section>
 
@@ -73,7 +88,7 @@
       {#if counting}
         <p>
           We count how many games get started, and whether they're against the computer, on one
-          phone or on two, with our own Plausible. It doesn't know who you are.
+          phone or across phones, with our own Plausible. It doesn't know who you are.
         </p>
       {/if}
       {#if reporting}

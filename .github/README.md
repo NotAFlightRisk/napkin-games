@@ -1,6 +1,6 @@
 <h1 align="center">Napkin Games</h1>
 <p align="center">
-<i>Battleships with the rules you grew up with, on one phone, two phones or against the computer</i>
+<i>Battleships and Dots and Boxes, on one phone, across phones or against the computer</i>
 <br />
 <b>🌐 <a href="https://napkin.peng.ly/">napkin.peng.ly</a></b><br />
 </p>
@@ -19,10 +19,11 @@
 
 ## About
 
-The games you'd normally play on the back of a napkin, in a web app that works on any phone. Battleships is the first one.
+The games you'd normally play on the back of a napkin, in a web app that works on any phone. Battleships and Dots and Boxes so far.
 
-- Play the computer (three levels), pass one phone between you, or play across two phones
-- Rule presets for the Hasbro fleet, the 1967 one, Morskoy Boy and Schiffe versenken, or mix your own
+- Play the computer (three levels), pass one phone between you, or play across phones
+- Battleships rule presets for the Hasbro fleet, the 1967 one, Morskoy Boy and Schiffe versenken, or mix your own
+- Dots and Boxes for 2 to 4 players, from 2×2 to 6×6 boxes, with the Swedish and Icelandic starts too
 - Send the other phone a link, a QR code or a five letter code
 - Each phone keeps its own fleet, and checks the other one's answers once the game's over
 - Drops signal? It picks up where it left off
@@ -32,9 +33,9 @@ The games you'd normally play on the back of a napkin, in a web app that works o
 
 ## Usage
 
-Head to [napkin.peng.ly](https://napkin.peng.ly), tap Battleships, pick who you're playing and hit Play. The Rules button changes the fleet and the house rules, and the gear on the home screen has the settings (theme, sound, vibration, your name).
+Head to [napkin.peng.ly](https://napkin.peng.ly), pick a game, pick who you're playing and hit Play. The Rules button changes the board and the house rules, and the gear on the home screen has the settings (theme, sound, vibration, your name).
 
-For two phones, one of you starts the game and the other scans the QR code, opens the link or types the code on the Battleships page. Joining with the code asks the host to let you in.
+For more than one phone, one of you starts the game and everyone else scans the QR code, opens the link or types the code on that game's page. Joining with the code asks the host to let you in. In Dots and Boxes, if someone's gone for five minutes the rest can carry on without them.
 
 ---
 

@@ -14,7 +14,7 @@ export type Ending = 'refused' | 'full' | 'gone' | 'swapped' | 'replaced';
 export type Status =
   | { kind: 'connecting' | 'online' | 'offline' | 'waiting' }
   | { kind: 'ended'; why: Ending }
-  | { kind: 'version'; protocol: number; rules: number }
+  | { kind: 'version'; protocol: number; rules: number; game?: string }
   | { kind: 'error'; why: string };
 
 export type Hooks = {
@@ -52,6 +52,14 @@ export const TIMING = { heartbeat: 2000, silence: 5000, gap: 1000, stuck: 4000, 
 
 /** Where the relay lives: same origin unless the build points elsewhere */
 export const relayBase = () => import.meta.env.PUBLIC_RELAY_URL || location.origin;
+
+/** iOS can leave a fresh socket stuck connecting after a wake. A reload is cheap with IndexedDB */
+export function unstick() {
+  const last = Number(sessionStorage.getItem('napkin:unstuck') ?? 0);
+  if (Date.now() - last < 60_000) return;
+  sessionStorage.setItem('napkin:unstuck', String(Date.now()));
+  location.reload();
+}
 
 export async function createRoom(room: NewRoom, base = relayBase()): Promise<RoomTicket> {
   const response = await fetch(`${base}/room`, {
@@ -233,8 +241,10 @@ export class RoomClient {
         return this.hooks.knock(message.knock, message.name);
       case 'waiting':
         return this.hooks.status({ kind: 'waiting' });
-      case 'version':
-        return this.end({ kind: 'version', protocol: message.protocol, rules: message.rules });
+      case 'version': {
+        const { protocol, rules, game } = message;
+        return this.end({ kind: 'version', protocol, rules, game });
+      }
       case 'refused':
       case 'full':
       case 'gone':

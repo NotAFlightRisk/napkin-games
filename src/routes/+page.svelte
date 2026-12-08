@@ -3,32 +3,50 @@
   import Icon from '#lib/ui/Icon.svelte';
   import Napkin from '#lib/components/Napkin.svelte';
   import SettingsSheet from '#lib/components/SettingsSheet.svelte';
-  import { against, ago, whereAt } from '#lib/games/battleships/describe.ts';
-  import { replay } from '#lib/games/battleships/game.ts';
-  import { liveMatches, type MatchRecord } from '#lib/games/battleships/match.svelte.ts';
+  import * as battleships from '#lib/games/battleships/describe.ts';
+  import { replay as replayShips } from '#lib/games/battleships/game.ts';
+  import type { MatchRecord as ShipsRecord } from '#lib/games/battleships/match.svelte.ts';
+  import * as dots from '#lib/games/dots-and-boxes/describe.ts';
+  import { replay as replayDots } from '#lib/games/dots-and-boxes/game.ts';
+  import type { MatchRecord as DotsRecord } from '#lib/games/dots-and-boxes/match.svelte.ts';
+  import { GAMES, playPath } from '#lib/games/index.ts';
+  import { live } from '#lib/store/db.svelte.ts';
   import { takeUpdate } from '#lib/update.ts';
 
-  let games: MatchRecord[] = $state([]);
+  type AnyRecord = ShipsRecord | DotsRecord;
+
+  let games: AnyRecord[] = $state([]);
+
+  /** Who and where, in the words each game uses. Saves from before the rename are battleships */
+  const lines = (game: AnyRecord) => {
+    if (game.game === 'dots-and-boxes') {
+      const state = replayDots(game.log);
+      return { kind: game.game, who: dots.against(game, state), where: dots.whereAt(game, state) };
+    }
+    const state = replayShips(game.log);
+    const [who, where] = [battleships.against(game), battleships.whereAt(game, state)];
+    return { kind: 'battleships' as const, who, where };
+  };
   let settingsOpen = $state(false);
 
   onMount(() => {
     takeUpdate();
-    liveMatches()
+    live<AnyRecord>()
       .then((found) => (games = found))
       .catch(() => (games = []));
   });
 </script>
 
 <svelte:head>
-  <title>Napkin Games: battleships and other paper games, on your phone</title>
+  <title>Napkin Games: battleships, dots and boxes and other paper games, on your phone</title>
   <meta
     name="description"
-    content="Battleships against the computer, on one phone or across two. Free, no ads, no account. Send a link or a QR code and play."
+    content="Battleships and Dots and Boxes against the computer, on one phone or across phones. Free, no ads, no account. Send a link or a QR code and play."
   />
   <meta property="og:title" content="Napkin Games" />
   <meta
     property="og:description"
-    content="Battleships with the rules you grew up with. The computer, one phone or two."
+    content="Battleships and Dots and Boxes with the rules you grew up with. The computer, one phone or a few."
   />
   <meta property="og:image" content="https://napkin.peng.ly/og.png" />
   <link rel="canonical" href="https://napkin.peng.ly/" />
@@ -58,12 +76,13 @@
         <h2 id="continue">Carry on</h2>
         <ul class="games">
           {#each games as game (game.id)}
+            {@const { kind, who, where } = lines(game)}
             <li>
-              <a href="/battleships/play?game={game.id}">
-                <span class="what">Battleships</span>
-                <span class="who">{against(game)}</span>
-                <span class="where">{whereAt(game, replay(game.log))}</span>
-                <span class="when">{ago(game.updated)}</span>
+              <a href={playPath(kind, game.id)}>
+                <span class="what">{GAMES[kind].title}</span>
+                <span class="who">{who}</span>
+                <span class="where">{where}</span>
+                <span class="when">{battleships.ago(game.updated)}</span>
               </a>
             </li>
           {/each}
@@ -94,6 +113,22 @@
         </svg>
         <span class="name">Battleships</span>
         <span class="line">With the rules you grew up with</span>
+        <span class="go"><Icon name="arrow" /></span>
+      </a>
+      <a class="tile paper" href="/dots-and-boxes">
+        <svg class="sketch" viewBox="0 0 164 120" aria-hidden="true">
+          <rect class="box mine" x="30" y="16" width="32" height="32" />
+          <rect class="box theirs" x="62" y="48" width="32" height="32" />
+          <path class="mine" d="M30 16H62V48H30ZM62 48V80" />
+          <path class="theirs" d="M62 48H94V80H62M94 48V16H126M126 48V80H158" />
+          {#each [16, 48, 80, 112] as y (y)}
+            {#each [30, 62, 94, 126, 158] as x (x)}
+              <circle class="dot" cx={x} cy={y} r="3.5" />
+            {/each}
+          {/each}
+        </svg>
+        <span class="name">Dots and Boxes</span>
+        <span class="line">For two to four, round the table or across phones</span>
         <span class="go"><Icon name="arrow" /></span>
       </a>
     </section>
@@ -264,6 +299,55 @@
       border-radius: 50%;
       background: var(--on-game);
       color: var(--game);
+    }
+  }
+
+  .paper {
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--on-paper);
+
+    .line {
+      color: var(--on-paper-muted);
+    }
+
+    .go {
+      background: var(--on-paper);
+      color: var(--paper);
+    }
+
+    .sketch {
+      .dot {
+        fill: var(--on-paper);
+      }
+
+      path {
+        fill: none;
+        stroke-width: 3.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .mine {
+        stroke: var(--player-blue);
+      }
+
+      .theirs {
+        stroke: var(--player-plum);
+      }
+
+      .box {
+        stroke: none;
+        opacity: 0.22;
+
+        &.mine {
+          fill: var(--player-blue);
+        }
+
+        &.theirs {
+          fill: var(--player-plum);
+        }
+      }
     }
   }
 

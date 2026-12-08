@@ -15,9 +15,9 @@ import {
 } from './game.ts';
 import { fleetOf, RULES_VERSION, type Rules } from './rules.ts';
 import { check, seal, type Check } from './seal.ts';
-import { createRoom, relayBase, RoomClient, type Status } from '#lib/net/room.ts';
+import { createRoom, relayBase, RoomClient, unstick, type Status } from '#lib/net/room.ts';
 import { PROTOCOL, type Entry, type Presence } from '#lib/net/protocol.ts';
-import { live, load, remove, save } from '#lib/store/db.svelte.ts';
+import { load, remove, save } from '#lib/store/db.svelte.ts';
 import { addWin, scoreFor } from '#lib/store/score.ts';
 import { track } from '#lib/plausible.ts';
 import { report } from '#lib/report.ts';
@@ -100,7 +100,6 @@ export async function hostMatch(setup: Omit<Setup, 'room' | 'mode'>) {
   return newMatch({ ...setup, mode: 'online', room: { ...ticket, host: true } });
 }
 
-export const liveMatches = () => live<MatchRecord>();
 export const loadMatch = (id: string) => load<MatchRecord>(id);
 
 /** Everything the computer would know: its own shots and the replies */
@@ -326,7 +325,7 @@ export class Match {
       },
       knock: (id, name) => (this.knocks = [...this.knocks, { id, name }]),
       status: (status) => (this.status = status),
-      stuck: () => unstick()
+      stuck: unstick
     });
     this.client.start();
   }
@@ -434,12 +433,4 @@ function adoptRules(record: MatchRecord, { rules }: State) {
 
 function nameSeats(record: MatchRecord, presence: Presence[]) {
   for (const { seat, name } of presence) if (name && seat < 2) record.names[seat] = name;
-}
-
-/** iOS can leave a fresh socket stuck connecting after a wake. A reload is cheap with IndexedDB */
-function unstick() {
-  const last = Number(sessionStorage.getItem('napkin:unstuck') ?? 0);
-  if (Date.now() - last < 60_000) return;
-  sessionStorage.setItem('napkin:unstuck', String(Date.now()));
-  location.reload();
 }

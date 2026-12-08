@@ -1,4 +1,4 @@
-<script lang="ts" generics="T extends string | boolean">
+<script lang="ts" generics="T extends string | number | boolean">
   type Option = { value: T; label: string; hint?: string };
   type Props = {
     legend: string;

@@ -1,7 +1,7 @@
 {
   "name": "Napkin Games",
   "short_name": "Napkin",
-  "description": "Battleships on one phone, two phones or against the computer",
+  "description": "Battleships and Dots and Boxes on one phone, across phones or against the computer",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

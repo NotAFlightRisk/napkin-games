@@ -3,9 +3,10 @@
   import { onMount, untrack } from 'svelte';
   import Battle from './Battle.svelte';
   import Board from './Board.svelte';
-  import Lobby from './Lobby.svelte';
   import Over from './Over.svelte';
   import Placement from './Placement.svelte';
+  import Lobby from '#lib/components/Lobby.svelte';
+  import WrongGame from '#lib/components/WrongGame.svelte';
   import Icon from '#lib/ui/Icon.svelte';
   import Notice from '#lib/ui/Notice.svelte';
   import Sheet from '#lib/ui/Sheet.svelte';
@@ -15,6 +16,7 @@
   import type { Match } from '../match.svelte.ts';
   import { fleetOf, rulesLabel, RULES_VERSION } from '../rules.ts';
   import { feel, primeSound, stayAwake } from '#lib/feedback.ts';
+  import { isGame } from '#lib/games/index.ts';
   import { PROTOCOL } from '#lib/net/protocol.ts';
   import { forceUpdate } from '#lib/update.ts';
 
@@ -249,6 +251,8 @@
           <a class="button primary" href="/battleships">Start a new game</a>
         {/if}
       </Notice>
+    {:else if status.kind === 'version' && status.game !== 'battleships' && isGame(status.game)}
+      <WrongGame game={status.game} code={record.room!.code} onleave={() => match.forget()} />
     {:else if status.kind === 'version'}
       <Notice title="One of you needs to update">
         {#if behind}
@@ -281,6 +285,7 @@
       />
     {:else if lobby}
       <Lobby
+        game="battleships"
         code={record.room!.code}
         secret={record.room!.secret}
         knocks={match.knocks}
