@@ -55,6 +55,7 @@
   // after a reload mid-game, nobody's boards show until the right person says so
   let covered = $state(untrack(() => local && game.phase !== 'over' && record.log.length > 1));
   let quitting = $state(false);
+  let slow = $state(false);
   let now = $state(Date.now());
 
   const seat: Seat = $derived(local ? viewer : me);
@@ -162,6 +163,15 @@
   });
 
   $effect(() => {
+    if (status.kind !== 'waiting') return;
+    const nudge = setTimeout(() => (slow = true), 10_000);
+    return () => {
+      clearTimeout(nudge);
+      slow = false;
+    };
+  });
+
+  $effect(() => {
     if (record.nextId) void goto(`/sea-battle/play?game=${record.nextId}`, { replaceState: true });
   });
 
@@ -179,6 +189,11 @@
   function show() {
     viewer = active;
     covered = false;
+  }
+
+  async function cancel() {
+    await match.forget();
+    await goto('/sea-battle');
   }
 
   async function end() {
@@ -253,6 +268,7 @@
         rules={record.rules}
         state={game}
         {names}
+        colours={record.colours}
         layouts={endLayouts}
         {headline}
         score={match.score}
@@ -280,6 +296,12 @@
               ? 'Connecting to the game.'
               : 'Getting the rules from the other phone.'}
         </p>
+        {#if status.kind === 'waiting'}
+          {#if slow}
+            <p role="status">Still waiting. They need to tap Let them in on their phone.</p>
+          {/if}
+          <button type="button" class="button" onclick={cancel}>Cancel</button>
+        {/if}
       </Notice>
     {:else if game.phase === 'placing' && !game.ready[seat]}
       {#if canSwap}
@@ -292,6 +314,7 @@
         rules={record.rules}
         layout={record.layouts[seat]!}
         heading={local ? `${names[seat]}, place your ships` : 'Place your ships'}
+        tint="var(--player-{record.colours[seat]})"
         onchange={(layout) => match.place(seat, layout)}
         onready={() => match.ready(seat)}
       />
@@ -302,6 +325,7 @@
         </h2>
         <Board
           label="{possessive(names[seat])} fleet"
+          tint="var(--player-{record.colours[seat]})"
           ships={ships(record.layouts[seat]).map((cells) => ({ cells }))}
         />
       </section>
@@ -311,6 +335,7 @@
         state={game}
         {seat}
         {names}
+        colours={record.colours}
         layout={record.layouts[seat]}
         {turnLine}
         {canFire}

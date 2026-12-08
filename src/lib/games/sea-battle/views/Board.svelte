@@ -14,6 +14,7 @@
     sunk?: number[][];
     recent?: number;
     size?: 'big' | 'small';
+    tint?: string;
     cellLabel?: (cell: number) => string;
     onfire?: (cell: number) => void;
     canFire?: (cell: number) => boolean;
@@ -30,7 +31,8 @@
     sunk = [],
     recent,
     size = 'big',
-    cellLabel = cellName,
+    tint,
+    cellLabel,
     onfire,
     canFire = () => true,
     ondown,
@@ -79,7 +81,13 @@
   }
 </script>
 
-<div class="board {size}" role={onfire ? 'group' : 'img'} aria-label={label}>
+<div
+  class="board {size}"
+  role={onfire || cellLabel ? 'group' : 'img'}
+  aria-label={label}
+  style:--ship={tint}
+  style:--ship-edge={tint && `color-mix(in oklch, ${tint} 70%, var(--text))`}
+>
   <div class="cols" aria-hidden="true">
     {#each lines.concat(SIZE) as column (column)}<span>{column}</span>{/each}
   </div>
@@ -99,8 +107,24 @@
         {@const { x, y } = centre(cell)}
         <g class="mark {kind}" class:fresh={cell === recent}>
           {#if kind === 'hit'}
-            <line x1={x - 0.27} y1={y - 0.27} x2={x + 0.27} y2={y + 0.27} pathLength="1" />
-            <line x1={x + 0.27} y1={y - 0.27} x2={x - 0.27} y2={y + 0.27} pathLength="1" />
+            {#each ['knock', 'ink'] as layer (layer)}
+              <line
+                class={layer}
+                x1={x - 0.27}
+                y1={y - 0.27}
+                x2={x + 0.27}
+                y2={y + 0.27}
+                pathLength="1"
+              />
+              <line
+                class={layer}
+                x1={x + 0.27}
+                y1={y - 0.27}
+                x2={x - 0.27}
+                y2={y + 0.27}
+                pathLength="1"
+              />
+            {/each}
           {:else if kind === 'miss'}
             <circle cx={x} cy={y} r="0.15" />
           {:else if kind === 'water'}
@@ -134,7 +158,7 @@
             data-cell={cell}
             class:grab={grab(cell)}
             tabindex={cell === cursor ? 0 : -1}
-            aria-label={cellLabel(cell)}
+            aria-label={cellLabel?.(cell) ?? cellName(cell)}
             aria-disabled={!open}
             onfocus={() => (cursor = cell)}
             onpointerdown={(event) => ondown?.(cell, event)}
@@ -142,6 +166,10 @@
           ></button>
         {/each}
       </div>
+    {:else if cellLabel}
+      <ul class="visually-hidden">
+        {#each cells as cell (cell)}<li>{cellLabel(cell)}</li>{/each}
+      </ul>
     {/if}
     {@render layer?.()}
   </div>
@@ -149,21 +177,21 @@
 
 <style>
   .board {
-    --label: 1.35rem;
+    --label: var(--label-width, 1.35rem);
     display: grid;
     grid-template-columns: var(--label) 1fr;
     grid-template-rows: var(--label) auto;
     width: min(100%, var(--board-width, 27rem));
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
+    font-size: var(--label-size, 0.6875rem);
     color: var(--text-muted);
     user-select: none;
     -webkit-user-select: none;
 
     &.small {
-      --label: 0.9rem;
-      --board-width: 10.5rem;
-      font-size: 0.5rem;
+      --label: 1.1rem;
+      --board-width: 11rem;
+      font-size: 0.625rem;
     }
   }
 
@@ -237,6 +265,12 @@
       stroke: var(--hit);
       stroke-width: 0.13;
       stroke-linecap: round;
+
+      /* cuts the X out of whatever colour ship it lands on */
+      &.knock {
+        stroke: var(--sea);
+        stroke-width: 0.23;
+      }
     }
 
     &.miss circle {
@@ -259,7 +293,7 @@
       stroke-dashoffset: 1;
       animation: draw calc(var(--quick) * 0.7) var(--ease-out) forwards;
 
-      & + line {
+      &:nth-child(even) {
         animation-delay: calc(var(--quick) * 0.6);
       }
     }

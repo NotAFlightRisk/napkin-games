@@ -1,4 +1,4 @@
-import { cellName, corners, waterRound } from './board.ts';
+import { cellName, corners, waterRound, type Answer } from './board.ts';
 import { other, type Seat, type Shot, type State } from './game.ts';
 import { fleetOf, marksWater, type Rules } from './rules.ts';
 
@@ -50,19 +50,32 @@ export function fleetTally(rules: Rules, state: State, seat: Seat) {
   return fleet;
 }
 
-/** One shot in words, for the line under the board and for screen readers */
-export function shotLine({ at, res }: Shot, by: string) {
-  const where = `${by} fired at ${cellName(at)}`;
-  if (!res) return where;
-  if (!res.hit) return `${where}: miss`;
-  if (res.sunk) return `${where}: sunk${res.sunk.name ? ` the ${res.sunk.name}` : ''}`;
-  return `${where}: hit${res.name ? `, ${res.name}` : ''}`;
+/** An answer the way it's called across the table */
+export function answerLine(res: Answer) {
+  if (!res.hit) return 'Miss';
+  if (res.sunk) return res.sunk.name ? `${res.sunk.name} sunk` : 'Sunk';
+  return res.name ? `Hit, ${res.name}` : 'Hit';
 }
 
-/** The shot answered most recently, from either side */
-export function lastShot(state: State) {
-  if (!state.last) return undefined;
-  const { by, at } = state.last;
-  const shot = state.shots[by].find((one) => one.at === at)!;
-  return { by, shot };
+/** The latest of this seat's shots to get an answer */
+export const lastAnswered = (state: State, seat: Seat) =>
+  state.shots[seat].findLast((shot): shot is Required<Shot> => shot.res !== undefined);
+
+/** What this seat has found out about the ships it's hit, cell by cell */
+export function hitShips(state: State, seat: Seat) {
+  const known = new Map<number, { name?: string; sunk: boolean }>();
+  for (const { at, res } of state.shots[seat]) {
+    if (!res?.hit) continue;
+    known.set(at, { name: res.name, sunk: false });
+    for (const cell of res.sunk?.cells ?? []) {
+      known.set(cell, { name: res.sunk!.name ?? res.name, sunk: true });
+    }
+  }
+  return known;
 }
+
+const WORDS = { hit: 'hit', miss: 'miss', water: 'water', pending: 'waiting for an answer' };
+
+/** A cell for screen readers, like "D4, hit, Destroyer" */
+export const cellWords = (cell: number, kind?: Mark['kind'], ship?: string, sunk = false) =>
+  [cellName(cell), kind && WORDS[kind], ship, sunk && 'sunk'].filter(Boolean).join(', ');
