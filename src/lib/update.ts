@@ -9,10 +9,16 @@ function swapTo(waiting: ServiceWorker) {
   waiting.postMessage('skip');
 }
 
+/** A tab with a game open holds its lock, and keeps the code it started with */
+async function gameOpen() {
+  const { held = [] } = (await navigator.locks?.query().catch(() => undefined)) ?? {};
+  return held.some(({ name }) => name?.startsWith('napkin:'));
+}
+
 /** On the home screen: take a waiting update, and look for the next one */
 export async function takeUpdate() {
   const found = await registration();
-  if (found?.waiting) return swapTo(found.waiting);
+  if (found?.waiting && !(await gameOpen())) return swapTo(found.waiting);
   found?.update().catch(() => {});
 }
 
