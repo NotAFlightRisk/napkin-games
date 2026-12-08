@@ -1,0 +1,11 @@
+<script lang="ts">
+  import '../app.css';
+  import { onMount } from 'svelte';
+  import { applySettings } from '#lib/store/settings.svelte.ts';
+
+  let { children } = $props();
+
+  onMount(applySettings);
+</script>
+
+{@render children()}

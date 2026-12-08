@@ -1,0 +1,217 @@
+@import '@fontsource-variable/chivo/wght.css';
+@import '@fontsource-variable/chivo-mono/wght.css';
+
+:root {
+  color-scheme: light dark;
+
+  --font-sans: 'Chivo Variable', system-ui, sans-serif;
+  --font-mono: 'Chivo Mono Variable', ui-monospace, monospace;
+
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.1875rem;
+  --step-2: 1.5rem;
+  --step-3: 2rem;
+  --step-4: 2.75rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  --radius-s: 6px;
+  --radius-m: 12px;
+  --radius-l: 20px;
+  --tap: 3rem;
+  --page: 30rem;
+  --page-wide: 62rem;
+  --gutter: clamp(1rem, 4vw, 1.5rem);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --quick: 140ms;
+  --steady: 260ms;
+
+  --surface: light-dark(oklch(97.6% 0.008 245), oklch(18.5% 0.045 260));
+  --surface-raised: light-dark(oklch(100% 0 0), oklch(23.5% 0.05 260));
+  --surface-sunken: light-dark(oklch(94.2% 0.014 245), oklch(15.5% 0.04 260));
+  --text: light-dark(oklch(23% 0.06 262), oklch(95.5% 0.012 245));
+  --text-muted: light-dark(oklch(45% 0.045 258), oklch(76% 0.03 250));
+  --line: light-dark(oklch(86% 0.022 250), oklch(33% 0.05 258));
+  --line-strong: light-dark(oklch(70% 0.04 252), oklch(48% 0.06 255));
+  --shadow: light-dark(oklch(30% 0.06 260 / 0.14), oklch(5% 0.02 260 / 0.5));
+
+  --action: light-dark(oklch(30% 0.1 262), oklch(88% 0.045 245));
+  --on-action: light-dark(oklch(98% 0.005 245), oklch(20% 0.07 262));
+  --danger: light-dark(oklch(50% 0.17 25), oklch(75% 0.13 25));
+
+  --game: light-dark(oklch(30% 0.1 262), oklch(26% 0.08 262));
+  --on-game: oklch(97% 0.01 245);
+  --on-game-muted: oklch(80% 0.04 250);
+  --sea: light-dark(oklch(95.5% 0.02 238), oklch(22.5% 0.055 258));
+  --grid-line: light-dark(oklch(80% 0.04 245), oklch(36% 0.06 256));
+  --ship: light-dark(oklch(52% 0.07 255), oklch(64% 0.065 250));
+  --ship-edge: light-dark(oklch(40% 0.08 258), oklch(76% 0.05 248));
+  --hit: light-dark(oklch(62% 0.205 41), oklch(72% 0.19 46));
+  --miss: light-dark(oklch(40% 0.06 258), oklch(82% 0.03 245));
+  --water: light-dark(oklch(72% 0.04 250), oklch(45% 0.05 255));
+  --target: light-dark(oklch(30% 0.1 262 / 0.12), oklch(88% 0.045 245 / 0.14));
+
+  --qr-ink: oklch(20% 0.07 262);
+  --qr-paper: oklch(100% 0 0);
+
+  --player-blue: light-dark(oklch(52% 0.15 258), oklch(72% 0.12 255));
+  --player-green: light-dark(oklch(52% 0.13 152), oklch(75% 0.13 152));
+  --player-plum: light-dark(oklch(48% 0.16 330), oklch(74% 0.12 330));
+  --player-teal: light-dark(oklch(52% 0.09 200), oklch(76% 0.09 200));
+  --player-gold: light-dark(oklch(56% 0.12 80), oklch(82% 0.13 85));
+  --player-slate: light-dark(oklch(45% 0.03 260), oklch(78% 0.02 260));
+
+  accent-color: var(--action);
+  caret-color: var(--action);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--surface);
+  color: var(--text);
+  font: 400 var(--step-0) / 1.5 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  text-wrap: balance;
+  letter-spacing: -0.015em;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--hit);
+  color: var(--on-game);
+}
+
+:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    transform var(--quick) var(--ease-out),
+    background-color var(--quick);
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--surface-sunken);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &.primary {
+    border-color: transparent;
+    background: var(--action);
+    color: var(--on-action);
+    font-size: var(--step-1);
+    min-height: 3.5rem;
+
+    &:hover:not(:disabled) {
+      background: color-mix(in oklch, var(--action) 88%, var(--text));
+    }
+  }
+
+  &.quiet {
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 0 var(--space-3);
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) {
+    --quick: 0ms;
+    --steady: 0ms;
+  }
+}
+
+:root[data-motion='reduced'] {
+  --quick: 0ms;
+  --steady: 0ms;
+}
