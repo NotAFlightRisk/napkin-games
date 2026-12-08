@@ -136,8 +136,8 @@ button {
 }
 
 ::selection {
-  background: var(--hit);
-  color: var(--on-game);
+  background: var(--action);
+  color: var(--on-action);
 }
 
 :focus-visible {
