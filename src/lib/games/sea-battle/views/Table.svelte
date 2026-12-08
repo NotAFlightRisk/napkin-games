@@ -52,7 +52,8 @@
   });
 
   let viewer: Seat = $state(untrack(() => active));
-  let covered = $state(false);
+  // after a reload mid-game, nobody's boards show until the right person says so
+  let covered = $state(untrack(() => local && game.phase !== 'over' && record.log.length > 1));
   let quitting = $state(false);
   let now = $state(Date.now());
 
@@ -141,13 +142,9 @@
     };
   });
 
-  const versionLine = $derived.by(() => {
-    if (status.kind !== 'version') return '';
-    const behind = status.protocol > PROTOCOL || status.rules > RULES_VERSION;
-    return behind
-      ? 'This phone has an older version of Napkin Games than the game needs.'
-      : 'Their phone has an older version. Ask them to reload Napkin Games, then start a new game.';
-  });
+  const behind = $derived(
+    status.kind === 'version' && (status.protocol > PROTOCOL || status.rules > RULES_VERSION)
+  );
 
   const keyOf = (last: State['last']) => (last ? `${last.by}:${last.at}` : '');
   let heard = untrack(() => keyOf(match.state.last));
@@ -201,7 +198,7 @@
 <svelte:document onvisibilitychange={back} />
 <svelte:window ononline={back} onpointerdown={primeSound} />
 
-<div class="table">
+<div class="table" inert={covered}>
   <header class="top">
     <a class="icon" href="/" aria-label="Home"><Icon name="back" /></a>
     <div class="title">
@@ -239,10 +236,17 @@
       </Notice>
     {:else if status.kind === 'version'}
       <Notice title="One of you needs to update">
-        <p>{versionLine}</p>
-        <button type="button" class="button primary" onclick={forceUpdate}>
-          Update this phone
-        </button>
+        {#if behind}
+          <p>This phone has an older version of Napkin Games than the game needs.</p>
+          <button type="button" class="button primary" onclick={forceUpdate}>
+            Update this phone
+          </button>
+        {:else}
+          <p>
+            Their phone has an older version. Ask them to reload Napkin Games, then start a new
+            game.
+          </p>
+        {/if}
       </Notice>
     {:else if game.phase === 'over'}
       <Over
@@ -329,7 +333,12 @@
   <div class="cover" role="dialog" aria-modal="true" aria-labelledby="cover">
     <h2 id="cover">{possessive(names[active])} go</h2>
     <p>Hand the phone over. No peeking, {names[other(active)]}.</p>
-    <button type="button" class="button primary" onclick={show}>
+    <button
+      type="button"
+      class="button primary"
+      onclick={show}
+      {@attach (button) => button.focus()}
+    >
       Show {possessive(names[active])} boards
     </button>
   </div>
