@@ -6,10 +6,10 @@
 </script>
 
 <svelte:head>
-  <title>About Napkin Games: how to play Sea Battle, and what we keep</title>
+  <title>About Napkin Games: how to play Battleships, and what we keep</title>
   <meta
     name="description"
-    content="How to play Sea Battle (battleships), how the two-phone games work, and the very short list of what Napkin Games keeps about you."
+    content="How to play Battleships, how the two-phone games work, and the very short list of what Napkin Games keeps about you."
   />
   <link rel="canonical" href="https://napkin.peng.ly/about" />
 </svelte:head>
@@ -24,14 +24,14 @@
     <section aria-labelledby="what">
       <h2 id="what">What's this?</h2>
       <p>
-        The games you used to play on the back of a napkin, on your phone instead. Sea Battle is the
-        first one. It's free, there are no ads and there's no account, and the computer and
+        The games you used to play on the back of a napkin, on your phone instead. Battleships is
+        the first one. It's free, there are no ads and there's no account, and the computer and
         pass-the-phone games work with no signal at all.
       </p>
     </section>
 
     <section aria-labelledby="how">
-      <h2 id="how">How to play Sea Battle</h2>
+      <h2 id="how">How to play Battleships</h2>
       <p>
         You each hide a fleet on a 10 by 10 grid, then take turns calling out squares on the other
         one. They tell you if it's a hit or a miss, and when the last square of a ship goes they
@@ -39,9 +39,8 @@
       </p>
       <p>
         The rules screen has the versions people actually grew up with. Classic is the board game
-        fleet since 2002, Classic 1967 swaps in the old Cruiser, and Morskoy Boy and Schiffe
-        versenken are the Russian and German ones, with ten ships that can't touch. You can mix and
-        match the settings too.
+        fleet since 2002, Classic 1967 swaps in the old Cruiser, and Russian and German have ten
+        ships that can't touch. You can mix and match the settings too.
       </p>
     </section>
 

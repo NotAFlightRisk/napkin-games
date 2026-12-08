@@ -2,8 +2,8 @@
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import Notice from '#lib/ui/Notice.svelte';
-  import { liveMatches, newMatch } from '#lib/games/sea-battle/match.svelte.ts';
-  import { DEFAULT_RULES } from '#lib/games/sea-battle/rules.ts';
+  import { liveMatches, newMatch } from '#lib/games/battleships/match.svelte.ts';
+  import { DEFAULT_RULES } from '#lib/games/battleships/rules.ts';
   import { CODE_PATTERN, LIMITS } from '#lib/net/protocol.ts';
   import { save } from '#lib/store/db.svelte.ts';
   import { cleanName, otherColour, saveSettings, settings } from '#lib/store/settings.svelte.ts';
@@ -21,7 +21,7 @@
     secret = location.hash.slice(1);
     const known = await liveMatches().catch(() => []);
     const mine = known.find((game) => game.room?.code === code);
-    if (mine) return goto(`/sea-battle/play?game=${mine.id}`, { replaceState: true });
+    if (mine) return goto(`/battleships/play?game=${mine.id}`, { replaceState: true });
     ready = true;
   });
 
@@ -38,7 +38,7 @@
     });
     try {
       await save(record);
-      await goto(`/sea-battle/play?game=${record.id}`, { replaceState: true });
+      await goto(`/battleships/play?game=${record.id}`, { replaceState: true });
     } catch {
       problem = "Couldn't save the game on this phone. Its storage might be full.";
       busy = false;
@@ -47,12 +47,12 @@
 </script>
 
 <svelte:head>
-  <title>Join a game of Sea Battle</title>
+  <title>Join a game of Battleships</title>
   <meta
     name="description"
-    content="Someone's invited you to a game of Sea Battle (battleships). Tap join to play."
+    content="Someone's invited you to a game of Battleships. Tap join to play."
   />
-  <meta property="og:title" content="Fancy a game of Sea Battle?" />
+  <meta property="og:title" content="Fancy a game of Battleships?" />
   <meta property="og:description" content="Battleships on two phones. Tap the link to join." />
   <meta property="og:image" content="https://napkin.peng.ly/og.png" />
   <meta name="robots" content="noindex" />
@@ -61,10 +61,10 @@
 {#if ready && !valid}
   <Notice heading="h1" title="That code doesn't look right">
     <p>Codes are five letters and numbers, like K7QXD. Check it with whoever sent it.</p>
-    <a class="button primary" href="/sea-battle">Go to Sea Battle</a>
+    <a class="button primary" href="/battleships">Go to Battleships</a>
   </Notice>
 {:else if ready}
-  <Notice heading="h1" title="Fancy a game of Sea Battle?">
+  <Notice heading="h1" title="Fancy a game of Battleships?">
     <p>
       {secret
         ? "You've been sent an invite. Pop your name in so they know it's you."

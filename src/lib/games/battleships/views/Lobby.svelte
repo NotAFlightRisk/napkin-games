@@ -17,7 +17,7 @@
   let copied = $state(false);
 
   async function share() {
-    const invite = { title: 'Sea Battle', text: 'Fancy a game of Sea Battle?', url: link };
+    const invite = { title: 'Battleships', text: 'Fancy a game of Battleships?', url: link };
     if (canShare) return navigator.share(invite).catch(() => {});
     await navigator.clipboard.writeText(link);
     copied = true;
@@ -55,7 +55,7 @@
   </button>
 
   <div class="code">
-    <p class="hint">Or they can type this code on the Sea Battle page</p>
+    <p class="hint">Or they can type this code on the Battleships page</p>
     <p class="letters" aria-label="Code {code.split('').join(' ')}">{code}</p>
   </div>
 </section>

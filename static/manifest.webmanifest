@@ -1,7 +1,7 @@
 {
   "name": "Napkin Games",
   "short_name": "Napkin",
-  "description": "Sea Battle (battleships) on one phone, two phones or against the computer",
+  "description": "Battleships on one phone, two phones or against the computer",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

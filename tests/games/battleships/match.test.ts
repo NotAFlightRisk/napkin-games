@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { pending } from '#lib/games/sea-battle/game.ts';
+import { pending } from '#lib/games/battleships/game.ts';
 import {
   hostMatch,
   Match,
   newMatch,
   type MatchRecord
-} from '#lib/games/sea-battle/match.svelte.ts';
-import { DEFAULT_RULES } from '#lib/games/sea-battle/rules.ts';
+} from '#lib/games/battleships/match.svelte.ts';
+import { DEFAULT_RULES } from '#lib/games/battleships/rules.ts';
 import type { ServerMessage } from '#lib/net/protocol.ts';
 import { createRelay, settle, type Client, type Relay } from '../../relay/harness.ts';
 

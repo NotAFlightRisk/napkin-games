@@ -49,7 +49,7 @@
 {:else if problem === 'missing'}
   <Notice heading="h1" title="Can't find that game">
     <p>It isn't saved on this phone. A game lives on the phones it's played on.</p>
-    <a class="button primary" href="/sea-battle">Start a new one</a>
+    <a class="button primary" href="/battleships">Start a new one</a>
   </Notice>
 {:else if problem === 'elsewhere'}
   <Notice heading="h1" title="This game's open in another tab">

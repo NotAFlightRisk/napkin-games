@@ -1,10 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Icon from '#lib/ui/Icon.svelte';
+  import Napkin from '#lib/components/Napkin.svelte';
   import SettingsSheet from '#lib/components/SettingsSheet.svelte';
-  import { against, ago, whereAt } from '#lib/games/sea-battle/describe.ts';
-  import { replay } from '#lib/games/sea-battle/game.ts';
-  import { liveMatches, type MatchRecord } from '#lib/games/sea-battle/match.svelte.ts';
+  import { against, ago, whereAt } from '#lib/games/battleships/describe.ts';
+  import { replay } from '#lib/games/battleships/game.ts';
+  import { liveMatches, type MatchRecord } from '#lib/games/battleships/match.svelte.ts';
   import { takeUpdate } from '#lib/update.ts';
 
   let games: MatchRecord[] = $state([]);
@@ -22,7 +23,7 @@
   <title>Napkin Games: battleships and other paper games, on your phone</title>
   <meta
     name="description"
-    content="Sea Battle (battleships) against the computer, on one phone or across two. Free, no ads, no account. Send a link or a QR code and play."
+    content="Battleships against the computer, on one phone or across two. Free, no ads, no account. Send a link or a QR code and play."
   />
   <meta property="og:title" content="Napkin Games" />
   <meta
@@ -47,7 +48,10 @@
   </header>
 
   <main>
-    <h1>Paper games, without the paper.</h1>
+    <div class="hero">
+      <div class="art"><Napkin /></div>
+      <h1>Paper games, without the paper.</h1>
+    </div>
 
     {#if games.length}
       <section aria-labelledby="continue">
@@ -55,8 +59,8 @@
         <ul class="games">
           {#each games as game (game.id)}
             <li>
-              <a href="/sea-battle/play?game={game.id}">
-                <span class="what">Sea Battle</span>
+              <a href="/battleships/play?game={game.id}">
+                <span class="what">Battleships</span>
                 <span class="who">{against(game)}</span>
                 <span class="where">{whereAt(game, replay(game.log))}</span>
                 <span class="when">{ago(game.updated)}</span>
@@ -69,7 +73,7 @@
 
     <section aria-labelledby="games">
       <h2 id="games" class="visually-hidden">Games</h2>
-      <a class="tile" href="/sea-battle">
+      <a class="tile" href="/battleships">
         <svg class="sketch" viewBox="0 0 164 120" aria-hidden="true">
           {#each [0, 1, 2, 3, 4, 5, 6, 7] as line (line)}
             <line x1={5 + line * 22} y1="5" x2={5 + line * 22} y2="115" />
@@ -88,8 +92,8 @@
           <circle class="miss" cx="82" cy="104" r="3.5" />
           <circle class="miss" cx="104" cy="38" r="3.5" />
         </svg>
-        <span class="name">Sea Battle</span>
-        <span class="line">Battleships, with the rules you grew up with</span>
+        <span class="name">Battleships</span>
+        <span class="line">With the rules you grew up with</span>
         <span class="go"><Icon name="arrow" /></span>
       </a>
     </section>
@@ -148,6 +152,16 @@
     display: grid;
     align-content: start;
     gap: var(--space-6);
+  }
+
+  .hero {
+    display: grid;
+    gap: var(--space-4);
+
+    .art {
+      width: min(100%, 19rem);
+      margin-inline-start: calc(var(--space-3) * -1);
+    }
   }
 
   h1 {

@@ -19,7 +19,7 @@
 
 ## About
 
-The games you'd normally play on the back of a napkin, in a web app that works on any phone. Sea Battle (battleships) is the first one.
+The games you'd normally play on the back of a napkin, in a web app that works on any phone. Battleships is the first one.
 
 - Play the computer (three levels), pass one phone between you, or play across two phones
 - Rule presets for the Hasbro fleet, the 1967 one, Morskoy Boy and Schiffe versenken, or mix your own
@@ -32,9 +32,9 @@ The games you'd normally play on the back of a napkin, in a web app that works o
 
 ## Usage
 
-Head to [napkin.peng.ly](https://napkin.peng.ly), tap Sea Battle, pick who you're playing and hit Play. The Rules button changes the fleet and the house rules, and the gear on the home screen has the settings (theme, sound, vibration, your name).
+Head to [napkin.peng.ly](https://napkin.peng.ly), tap Battleships, pick who you're playing and hit Play. The Rules button changes the fleet and the house rules, and the gear on the home screen has the settings (theme, sound, vibration, your name).
 
-For two phones, one of you starts the game and the other scans the QR code, opens the link or types the code on the Sea Battle page. Joining with the code asks the host to let you in.
+For two phones, one of you starts the game and the other scans the QR code, opens the link or types the code on the Battleships page. Joining with the code asks the host to let you in.
 
 ---
 

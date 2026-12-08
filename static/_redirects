@@ -1,1 +1,3 @@
 /join/*  /join  200
+/sea-battle  /battleships  301
+/sea-battle/*  /battleships/:splat  301
