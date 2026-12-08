@@ -67,8 +67,8 @@ export const PRESETS: Preset[] = [
   },
   {
     key: 'morskoy',
-    name: 'Morskoy Boy',
-    blurb: 'The Russian one. Ten ships, no touching, a hit goes again',
+    name: 'Russian',
+    blurb: 'Ten ships, no touching, a hit goes again',
     rules: {
       ...classic,
       fleet: 'morskoy',
@@ -80,8 +80,8 @@ export const PRESETS: Preset[] = [
   },
   {
     key: 'schiffe',
-    name: 'Schiffe versenken',
-    blurb: 'The German one. Ten ships, no touching',
+    name: 'German',
+    blurb: 'Ten ships, no touching',
     rules: { ...classic, fleet: 'schiffe', touch: 'no', nameOnHit: false }
   }
 ];

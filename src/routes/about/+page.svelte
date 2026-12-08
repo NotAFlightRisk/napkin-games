@@ -39,9 +39,8 @@
       </p>
       <p>
         The rules screen has the versions people actually grew up with. Classic is the board game
-        fleet since 2002, Classic 1967 swaps in the old Cruiser, and Morskoy Boy and Schiffe
-        versenken are the Russian and German ones, with ten ships that can't touch. You can mix and
-        match the settings too.
+        fleet since 2002, Classic 1967 swaps in the old Cruiser, and Russian and German have ten
+        ships that can't touch. You can mix and match the settings too.
       </p>
     </section>
 
