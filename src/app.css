@@ -63,6 +63,16 @@
   --qr-ink: oklch(20% 0.07 262);
   --qr-paper: oklch(100% 0 0);
 
+  --napkin: light-dark(oklch(98.8% 0.007 95), oklch(90% 0.014 90));
+  --napkin-fold: light-dark(oklch(93.5% 0.014 92), oklch(82% 0.018 88));
+  --napkin-crease: light-dark(oklch(90.5% 0.012 92), oklch(80% 0.016 88));
+  --napkin-ink: oklch(42% 0.13 262);
+  --napkin-hit: oklch(63% 0.2 42);
+  --napkin-shadow: light-dark(oklch(30% 0.1 262 / 0.2), oklch(5% 0.03 260 / 0.6));
+  --coffee: oklch(58% 0.08 62 / 0.3);
+  --pen: oklch(98% 0.005 250);
+  --pen-edge: oklch(80% 0.02 255);
+
   --player-blue: light-dark(oklch(52% 0.15 258), oklch(72% 0.12 255));
   --player-green: light-dark(oklch(52% 0.13 152), oklch(75% 0.13 152));
   --player-plum: light-dark(oklch(48% 0.16 330), oklch(74% 0.12 330));
