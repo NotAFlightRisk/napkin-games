@@ -6,11 +6,13 @@
   import { possessive } from '../describe.ts';
   import { fleetOf, type Rules } from '../rules.ts';
   import type { Check } from '../seal.ts';
+  import type { Colour } from '#lib/store/settings.svelte.ts';
 
   type Props = {
     rules: Rules;
     state: State;
     names: [string, string];
+    colours: [Colour, Colour];
     layouts: [Layout | null, Layout | null];
     headline: string;
     score: [number, number];
@@ -25,6 +27,7 @@
     rules,
     state,
     names,
+    colours,
     layouts,
     headline,
     score,
@@ -74,6 +77,7 @@
         <Board
           size="small"
           label="{possessive(names[seat])} fleet at the end"
+          tint="var(--player-{colours[seat]})"
           ships={ships(seat).map((cells) => ({ cells }))}
           marks={fleetMarks(state, seat)}
           sunk={sunkBy(state, other(seat))}

@@ -18,10 +18,11 @@
     rules: Rules;
     layout: Layout;
     heading: string;
+    tint?: string;
     onchange: (layout: Layout) => void;
     onready: () => void;
   };
-  let { rules, layout, heading, onchange, onready }: Props = $props();
+  let { rules, layout, heading, tint, onchange, onready }: Props = $props();
 
   const fleet = $derived(fleetOf(rules));
   const ships = $derived(
@@ -154,6 +155,7 @@
 
   <Board
     label="Your waters"
+    {tint}
     ships={drawn}
     cellLabel={label}
     onfire={tap}

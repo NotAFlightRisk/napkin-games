@@ -17,7 +17,7 @@ import { fleetOf, RULES_VERSION, type Rules } from './rules.ts';
 import { check, seal, type Check } from './seal.ts';
 import { createRoom, relayBase, RoomClient, type Status } from '#lib/net/room.ts';
 import { PROTOCOL, type Entry, type Presence } from '#lib/net/protocol.ts';
-import { live, load, save } from '#lib/store/db.svelte.ts';
+import { live, load, remove, save } from '#lib/store/db.svelte.ts';
 import { addWin, scoreFor } from '#lib/store/score.ts';
 import { track } from '#lib/plausible.ts';
 import { report } from '#lib/report.ts';
@@ -187,6 +187,13 @@ export class Match {
   stop() {
     this.closed = true;
     this.client?.stop();
+  }
+
+  /** Walks away from a game that never got going, leaving nothing on the home screen */
+  async forget() {
+    this.stop();
+    await this.queue;
+    await remove(this.record.id);
   }
 
   async place(seat: Seat, layout: Layout) {
