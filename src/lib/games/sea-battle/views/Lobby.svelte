@@ -29,7 +29,12 @@
     <div class="knock" role="alertdialog" aria-labelledby="knock">
       <p id="knock"><strong>{knock.name || 'Someone'}</strong> wants to join with the code.</p>
       <div class="row">
-        <button type="button" class="button primary" onclick={() => onadmit(knock.id)}>
+        <button
+          type="button"
+          class="button primary"
+          onclick={() => onadmit(knock.id)}
+          {@attach (button) => button.focus()}
+        >
           Let them in
         </button>
         <button type="button" class="button" onclick={() => onrefuse(knock.id)}>No</button>
@@ -93,9 +98,13 @@
   }
 
   .knock {
+    position: fixed;
+    inset: auto var(--gutter) max(var(--space-4), env(safe-area-inset-bottom));
+    z-index: 5;
     display: grid;
     gap: var(--space-3);
-    width: 100%;
+    max-width: var(--page);
+    margin-inline: auto;
     padding: var(--space-4);
     border-radius: var(--radius-m);
     background: var(--surface-raised);
@@ -113,7 +122,7 @@
 
   @keyframes arrive {
     from {
-      transform: translateY(-0.75rem);
+      transform: translateY(0.75rem);
       opacity: 0;
     }
   }
