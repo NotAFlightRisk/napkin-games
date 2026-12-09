@@ -199,6 +199,7 @@
   .rows {
     display: grid;
     place-items: center;
+    line-height: 1;
   }
 
   .cols {
