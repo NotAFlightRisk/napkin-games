@@ -5,7 +5,9 @@ import { self } from '$app/service-worker';
 const CACHE = `napkin-${version}`;
 const SHELL = [
   ...immutable.map(({ path }) => path),
-  ...assets.map(({ path }) => path).filter((path) => !path.startsWith('_')),
+  ...assets
+    .map(({ path }) => path)
+    .filter((path) => !path.startsWith('_') && !path.startsWith('screenshots/')),
   ...prerendered.map(({ path }) => path)
 ].map((path) => `/${path}`);
 const owned = new Set(SHELL);
