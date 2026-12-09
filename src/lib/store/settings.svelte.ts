@@ -46,6 +46,15 @@ export function applySettings() {
   if (settings.theme === 'system') delete root.dataset.theme;
   else root.dataset.theme = settings.theme;
   root.dataset.motion = settings.reduceMotion ? 'reduced' : 'full';
+  paintBars();
+}
+
+/** The browser's bars only know the phone's theme, so a forced one goes on both */
+function paintBars() {
+  const metas = [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')];
+  const own = metas.map((meta) => (meta.dataset.own ??= meta.content));
+  const forced = own[metas.findIndex((meta) => meta.media.includes(settings.theme))];
+  metas.forEach((meta, index) => (meta.content = forced ?? own[index]));
 }
 
 export function saveSettings() {
