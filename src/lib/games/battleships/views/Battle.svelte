@@ -207,7 +207,7 @@
 
   .head {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr minmax(min-content, 11rem);
     align-items: start;
     gap: var(--space-3);
   }
