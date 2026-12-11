@@ -30,7 +30,7 @@
     full: ['That game has everyone it needs', 'Ask whoever sent it for a new link.'],
     gone: [
       "That game's closed",
-      'Rooms close a day after they open. Start a new one and send that.'
+      "Either the code's not right, or nobody's moved in a day. Check it with whoever sent it, or start a new one."
     ],
     swapped: ['The host let someone else in', 'If that was a mistake, ask them for a new link.'],
     replaced: ["This game's open somewhere else", 'Another tab or phone picked it up.']
