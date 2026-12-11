@@ -1,14 +1,14 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
-  type Props = { title: string; heading?: 'h1' | 'h2'; children?: Snippet };
-  let { title, heading = 'h2', children }: Props = $props();
+  type Props = { title: string; heading?: 'h1' | 'h2'; page?: boolean; children?: Snippet };
+  let { title, heading = 'h2', page = false, children }: Props = $props();
 </script>
 
-<section class="notice">
+<svelte:element this={page ? 'main' : 'section'} class="notice">
   <svelte:element this={heading}>{title}</svelte:element>
   {@render children?.()}
-</section>
+</svelte:element>
 
 <style>
   .notice {
