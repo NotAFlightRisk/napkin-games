@@ -29,7 +29,7 @@
     </Claim>
   {/key}
 {:else if id === null}
-  <Notice heading="h1" title="No game here">
+  <Notice page heading="h1" title="No game here">
     <p>This page needs a game to show.</p>
     <a class="button primary" href="/dots-and-boxes">Start one</a>
   </Notice>

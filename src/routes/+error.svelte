@@ -9,7 +9,7 @@
   <title>{lost ? 'Not found' : 'Something broke'} - Napkin Games</title>
 </svelte:head>
 
-<Notice heading="h1" title={lost ? "There's nothing here" : 'Something broke'}>
+<Notice page heading="h1" title={lost ? "There's nothing here" : 'Something broke'}>
   <p>
     {lost
       ? "That page doesn't exist. Probably a typo, or a link that's had a rough day."
