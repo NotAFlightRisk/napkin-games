@@ -1,8 +1,3 @@
-# The chooser shown after "New issue". URLs must be absolute, relative paths won't resolve here.
-# The Discussions link 404s unless Discussions is enabled on the repo.
-# The 📖 Documentation URL is a placeholder - repoint it at real docs or the README.
-# Docs: https://docs.github.com/communities/using-templates-to-encourage-useful-issues-and-pull-requests/configuring-issue-templates-for-your-repository
-
 # Set to true to also allow free-form issues alongside the templates
 blank_issues_enabled: false
 
@@ -12,7 +7,7 @@ contact_links:
     about: Never report vulnerabilities in a public issue. Read our security policy and disclose privately.
 
   - name: 📖 Documentation
-    url: https://napkin.peng.ly/
+    url: https://github.com/NotAFlightRisk/napkin-games#readme
     about: Usage, configuration and deployment docs. Worth checking before filing.
 
   - name: 🙋 Support & Troubleshooting

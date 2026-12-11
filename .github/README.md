@@ -22,7 +22,7 @@
 The games you'd normally play on the back of a napkin, in a web app that works on any phone. Battleships and Dots and Boxes so far.
 
 - Play the computer (three levels), pass one phone between you, or play across phones
-- Battleships rule presets for the Hasbro fleet, the 1967 one, Morskoy Boy and Schiffe versenken, or mix your own
+- Battleships rule presets: Classic, Classic 1967, Russian and German, or mix your own
 - Dots and Boxes for 2 to 4 players, from 2×2 to 6×6 boxes, with the Swedish and Icelandic starts too
 - Send the other phone a link, a QR code or a five letter code
 - Each phone keeps its own fleet, and checks the other one's answers once the game's over
@@ -45,7 +45,7 @@ There are two halves. The app is static files, and online play needs the relay, 
 
 ### Option 1: Cloudflare
 
-You'll need a Cloudflare account and a domain on it. Set `pattern` and `zone_name` under `routes` in [`src/relay/wrangler.jsonc`](../src/relay/wrangler.jsonc) and the `custom_domain` in [`wrangler.jsonc`](../wrangler.jsonc) to your own, then:
+You'll need a Cloudflare account and a domain on it. Set `pattern` and `zone_name` under `routes` in [`src/relay/wrangler.jsonc`](../src/relay/wrangler.jsonc) and the route's `pattern` in [`wrangler.jsonc`](../wrangler.jsonc) to your own, then:
 
 ```shell
 npm install
