@@ -50,6 +50,7 @@ export type ServerMessage =
   | { t: 'ack'; cid: string; seq: number; dup?: true }
   | { t: 'presence'; presence: Presence[] }
   | { t: 'knock'; knock: string; name: string }
+  | { t: 'unknock'; knock: string }
   | { t: 'waiting' }
   | { t: 'refused' }
   | { t: 'full' }

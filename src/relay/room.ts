@@ -256,7 +256,8 @@ export class Room extends DurableObject<Env> {
 
   // one write per hang-up, so a seat with no socket left still knows when it was last heard
   #left(ws: WebSocket) {
-    const { seat } = this.#tag(ws);
+    const { seat, knock } = this.#tag(ws);
+    if (knock) for (const host of this.#on(0)) this.#send(host, { t: 'unknock', knock: knock.id });
     if (seat === undefined || !this.#exists()) return;
     this.#sql.exec('UPDATE seats SET seen = MAX(seen, ?) WHERE seat = ?', this.#heard(ws), seat);
     this.#broadcast({ t: 'presence', presence: this.#presence(ws) }, ws);

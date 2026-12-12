@@ -283,10 +283,19 @@ export class Match {
         if (renamed) void this.commit((record) => nameSeats(record, presence));
       },
       knock: (id, name) => (this.knocks = [...this.knocks, { id, name }]),
-      status: (status) => (this.status = status),
+      unknock: (id) => this.dropKnock(id),
+      status: (status) => this.hear(status),
       stuck: unstick
     });
     this.client.start();
+  }
+
+  private hear(status: Status) {
+    this.status = status;
+    // the relay says who's still at the door each time the host gets back in
+    if (status.kind === 'connecting') this.knocks = [];
+    if (status.kind !== 'ended' || status.why === 'replaced') return;
+    void this.commit((record) => (record.status = 'done'));
   }
 
   private async receive(entries: Entry[]) {
@@ -362,6 +371,10 @@ export class Match {
   private answerKnock(id: string, yes: boolean) {
     if (yes) this.client?.admit(id);
     else this.client?.refuse(id);
+    this.dropKnock(id);
+  }
+
+  private dropKnock(id: string) {
     this.knocks = this.knocks.filter((knock) => knock.id !== id);
   }
 

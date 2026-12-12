@@ -274,6 +274,16 @@ describe('the door', () => {
     expect(stranger.closed).toBe(CLOSE.refused);
   });
 
+  it('tells the host when a stranger gives up waiting', async () => {
+    const { code, token } = await open();
+    const host = await dial(code, { token });
+    const stranger = await dial(code, { name: 'Cy' });
+    const { knock } = last(host) as Knock;
+    stranger.socket.close();
+    await settle();
+    expect(last(host)).toEqual({ t: 'unknock', knock });
+  });
+
   it('only lets the host answer the door or swap', async () => {
     const { code, host, guest } = await table({ ...NEW_ROOM, seats: 3 });
     const stranger = await dial(code, { name: 'Cy' });

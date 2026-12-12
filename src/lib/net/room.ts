@@ -8,6 +8,7 @@ import {
   type RoomTicket,
   type ServerMessage
 } from './protocol.ts';
+import { report } from '#lib/report.ts';
 
 export type Outgoing = { cid: string; body: unknown };
 export type Ending = 'refused' | 'full' | 'gone' | 'swapped' | 'replaced';
@@ -26,6 +27,7 @@ export type Hooks = {
   welcome(seat: number, token: string, presence: Presence[]): Promise<void>;
   presence(presence: Presence[]): void;
   knock(knock: string, name: string): void;
+  unknock(knock: string): void;
   status(status: Status): void;
   stuck?(): void;
 };
@@ -77,6 +79,7 @@ export class RoomClient {
   private parked = new Map<number, Entry>();
   private applying = Promise.resolve();
   private seat?: number;
+  private token?: string;
   private backoff = 250;
   private heard = 0;
   private stopped = false;
@@ -145,7 +148,8 @@ export class RoomClient {
         t: 'hello',
         since: this.hooks.since(),
         protocol: PROTOCOL,
-        ...this.hooks.hello()
+        ...this.hooks.hello(),
+        ...(this.token && { token: this.token })
       });
     };
     socket.onmessage = (event) => {
@@ -177,6 +181,7 @@ export class RoomClient {
   }
 
   private later() {
+    clearTimeout(this.retry);
     const wait = Math.min(this.backoff, 8000) * (0.5 + Math.random());
     this.backoff = Math.min(this.backoff * 2, 8000);
     this.retry = setTimeout(() => this.connect(), wait);
@@ -191,6 +196,23 @@ export class RoomClient {
     } catch {
       // already gone, which is the point
     }
+  }
+
+  /** One at a time, in order. If one can't be saved, start again from the last that was */
+  private next(work: () => Promise<void>) {
+    this.applying = this.applying.then(work).catch((error) => {
+      report(error);
+      this.resync();
+    });
+  }
+
+  private resync() {
+    if (this.stopped || this.ended) return;
+    this.drop();
+    clearTimeout(this.gapTimer);
+    this.parked.clear();
+    this.hooks.status({ kind: 'offline' });
+    this.later();
   }
 
   private reconnect() {
@@ -213,25 +235,25 @@ export class RoomClient {
   private receive(message: ServerMessage) {
     switch (message.t) {
       case 'welcome':
-        this.backoff = 250;
-        this.applying = this.applying.then(async () => {
+        this.token = message.token;
+        this.next(async () => {
           await this.hooks.welcome(message.seat, message.token, message.presence);
           this.seat = message.seat;
           this.hooks.status({ kind: 'online' });
           message.missed.forEach((entry) => this.park(entry));
           await this.drain();
           for (const item of this.hooks.outbox()) this.send(item);
+          this.backoff = 250;
         });
         return;
       case 'entry':
         this.park(message);
-        this.applying = this.applying.then(() => this.drain());
-        return;
+        return this.next(() => this.drain());
       case 'ack': {
         const mine = this.hooks.outbox().find((item) => item.cid === message.cid);
         if (mine && this.seat !== undefined) {
           this.park({ seq: message.seq, seat: this.seat, cid: mine.cid, body: mine.body });
-          this.applying = this.applying.then(() => this.drain());
+          this.next(() => this.drain());
         }
         return;
       }
@@ -239,6 +261,8 @@ export class RoomClient {
         return this.hooks.presence(message.presence);
       case 'knock':
         return this.hooks.knock(message.knock, message.name);
+      case 'unknock':
+        return this.hooks.unknock(message.knock);
       case 'waiting':
         return this.hooks.status({ kind: 'waiting' });
       case 'version': {

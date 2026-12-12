@@ -147,6 +147,7 @@ export class Match {
   private closed = false;
   private thinking = false;
   private makingNext = false;
+  private sealing = $state(false);
 
   constructor(record: MatchRecord) {
     this.record = record;
@@ -195,7 +196,15 @@ export class Match {
     await remove(this.record.id);
   }
 
+  /** Ready on this phone, even if the relay hasn't heard yet. The ships stay put from here */
+  get readied() {
+    const { record, state } = this;
+    const queued = record.outbox.some((item) => item.body.t === 'ready');
+    return this.sealing || queued || state.ready[record.me];
+  }
+
   async place(seat: Seat, layout: Layout) {
+    if (this.online && this.readied) return;
     await this.commit((record) => {
       record.layouts[seat] = layout;
     });
@@ -203,10 +212,17 @@ export class Match {
 
   async ready(seat: Seat) {
     if (!this.online) return this.play(seat, { t: 'ready' });
-    const { hash, salt } = await seal(this.record.layouts[this.record.me]!);
-    await this.send({ t: 'ready', hash }, (record) => {
-      record.salt = salt;
-    });
+    if (this.readied) return;
+    this.sealing = true;
+    try {
+      await this.queue;
+      const { hash, salt } = await seal(this.record.layouts[this.record.me]!);
+      await this.send({ t: 'ready', hash }, (record) => {
+        record.salt = salt;
+      });
+    } finally {
+      this.sealing = false;
+    }
   }
 
   fire = (at: number) =>
@@ -324,10 +340,19 @@ export class Match {
         if (renamed) void this.commit((record) => nameSeats(record, presence));
       },
       knock: (id, name) => (this.knocks = [...this.knocks, { id, name }]),
-      status: (status) => (this.status = status),
+      unknock: (id) => this.dropKnock(id),
+      status: (status) => this.hear(status),
       stuck: unstick
     });
     this.client.start();
+  }
+
+  private hear(status: Status) {
+    this.status = status;
+    // the relay says who's still at the door each time the host gets back in
+    if (status.kind === 'connecting') this.knocks = [];
+    if (status.kind !== 'ended' || status.why === 'replaced') return;
+    void this.commit((record) => (record.status = 'done'));
   }
 
   private async receive(entries: Entry[]) {
@@ -413,6 +438,10 @@ export class Match {
   private answerKnock(id: string, yes: boolean) {
     if (yes) this.client?.admit(id);
     else this.client?.refuse(id);
+    this.dropKnock(id);
+  }
+
+  private dropKnock(id: string) {
     this.knocks = this.knocks.filter((knock) => knock.id !== id);
   }
 
