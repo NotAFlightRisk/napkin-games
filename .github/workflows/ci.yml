@@ -64,17 +64,37 @@ jobs:
           cache-to: type=gha,mode=max
       - name: Serve it and see if it answers
         run: |
+          set -e
           docker run -d --name ci -p 127.0.0.1:8080:8080 napkin-games:ci
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:8080/battleships > /dev/null \
               && curl -fsS http://127.0.0.1:8080/join/ABCDE | grep -q 'Join a game'; then
               echo "up after ${i}s"
-              exit 0
+              break
             fi
             sleep 1
           done
-          docker logs ci
-          exit 1
+          if ! curl -fsS http://127.0.0.1:8080/battleships > /dev/null; then
+            docker logs ci
+            exit 1
+          fi
+
+          slash=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' http://127.0.0.1:8080/battleships/)
+          echo "slash: $slash"
+          echo "$slash" | grep -q '^301 '
+          echo "$slash" | grep -q '/battleships$'
+
+          old=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' http://127.0.0.1:8080/sea-battle)
+          echo "sea-battle: $old"
+          echo "$old" | grep -q '^301 '
+          echo "$old" | grep -q '/battleships$'
+
+          join_slash=$(curl -sS -L http://127.0.0.1:8080/join/K7QXD/)
+          echo "$join_slash" | grep -q 'Join a game'
+
+          cache=$(curl -sSI http://127.0.0.1:8080/battleships | grep -i '^cache-control:' | tr -d '\r')
+          echo "cache: $cache"
+          echo "$cache" | grep -qi 'no-cache'
 
   summary:
     name: 📋 summary
