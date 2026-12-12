@@ -4,9 +4,11 @@
   import Napkin from '#lib/components/Napkin.svelte';
   import SettingsSheet from '#lib/components/SettingsSheet.svelte';
   import * as battleships from '#lib/games/battleships/describe.ts';
+  import ShipsSketch from '#lib/games/battleships/views/Sketch.svelte';
   import { replay as replayShips } from '#lib/games/battleships/game.ts';
   import type { MatchRecord as ShipsRecord } from '#lib/games/battleships/match.svelte.ts';
   import * as dots from '#lib/games/dots-and-boxes/describe.ts';
+  import DotsSketch from '#lib/games/dots-and-boxes/views/Sketch.svelte';
   import { replay as replayDots } from '#lib/games/dots-and-boxes/game.ts';
   import type { MatchRecord as DotsRecord } from '#lib/games/dots-and-boxes/match.svelte.ts';
   import { GAMES, playPath } from '#lib/games/index.ts';
@@ -90,43 +92,16 @@
       </section>
     {/if}
 
-    <section aria-labelledby="games">
+    <section class="tiles" aria-labelledby="games">
       <h2 id="games" class="visually-hidden">Games</h2>
       <a class="tile" href="/battleships">
-        <svg class="sketch" viewBox="0 0 164 120" aria-hidden="true">
-          {#each [0, 1, 2, 3, 4, 5, 6, 7] as line (line)}
-            <line x1={5 + line * 22} y1="5" x2={5 + line * 22} y2="115" />
-          {/each}
-          {#each [0, 1, 2, 3, 4, 5] as line (line)}
-            <line x1="5" y1={5 + line * 22} x2="159" y2={5 + line * 22} />
-          {/each}
-          <rect class="ship" x="30" y="8" width="60" height="16" rx="5" />
-          <line class="strike" x1="27" y1="16" x2="93" y2="16" />
-          <rect class="ship" x="140" y="30" width="16" height="60" rx="5" />
-          <g class="hit">
-            <line x1="142" y1="54" x2="154" y2="66" />
-            <line x1="154" y1="54" x2="142" y2="66" />
-          </g>
-          <circle class="miss" cx="38" cy="82" r="3.5" />
-          <circle class="miss" cx="82" cy="104" r="3.5" />
-          <circle class="miss" cx="104" cy="38" r="3.5" />
-        </svg>
+        <span class="sketch"><ShipsSketch /></span>
         <span class="name">Battleships</span>
         <span class="line">With the rules you grew up with</span>
         <span class="go"><Icon name="arrow" /></span>
       </a>
       <a class="tile paper" href="/dots-and-boxes">
-        <svg class="sketch" viewBox="0 0 164 120" aria-hidden="true">
-          <rect class="box mine" x="30" y="16" width="32" height="32" />
-          <rect class="box theirs" x="62" y="48" width="32" height="32" />
-          <path class="mine" d="M30 16H62V48H30ZM62 48V80" />
-          <path class="theirs" d="M62 48H94V80H62M94 48V16H126M126 48V80H158" />
-          {#each [16, 48, 80, 112] as y (y)}
-            {#each [30, 62, 94, 126, 158] as x (x)}
-              <circle class="dot" cx={x} cy={y} r="3.5" />
-            {/each}
-          {/each}
-        </svg>
+        <span class="sketch"><DotsSketch /></span>
         <span class="name">Dots and Boxes</span>
         <span class="line">For two to four, round the table or across phones</span>
         <span class="go"><Icon name="arrow" /></span>
@@ -315,66 +290,12 @@
       background: var(--on-paper);
       color: var(--paper);
     }
-
-    .sketch {
-      .dot {
-        fill: var(--on-paper);
-      }
-
-      path {
-        fill: none;
-        stroke-width: 3.5;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-
-      .mine {
-        stroke: var(--player-blue);
-      }
-
-      .theirs {
-        stroke: var(--player-plum);
-      }
-
-      .box {
-        stroke: none;
-        opacity: 0.22;
-
-        &.mine {
-          fill: var(--player-blue);
-        }
-
-        &.theirs {
-          fill: var(--player-plum);
-        }
-      }
-    }
   }
 
   .sketch {
     width: 100%;
     max-width: 18rem;
     margin: 0 0 var(--space-4) auto;
-
-    line {
-      stroke: oklch(100% 0 0 / 0.16);
-      stroke-width: 1;
-    }
-
-    .ship {
-      fill: oklch(100% 0 0 / 0.2);
-    }
-
-    .strike,
-    .hit line {
-      stroke: var(--hit);
-      stroke-width: 3.5;
-      stroke-linecap: round;
-    }
-
-    .miss {
-      fill: oklch(100% 0 0 / 0.75);
-    }
   }
 
   footer {
@@ -383,5 +304,48 @@
     gap: var(--space-2) var(--space-5);
     font-size: var(--step--1);
     color: var(--text-muted);
+  }
+
+  @media (min-width: 52rem) {
+    .page {
+      max-width: var(--page-wide);
+    }
+
+    main {
+      gap: var(--space-7);
+    }
+
+    .hero {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+
+      .art {
+        order: 1;
+        width: 22rem;
+        margin: 0;
+      }
+    }
+
+    h1 {
+      max-width: 16ch;
+      font-size: var(--step-5);
+    }
+
+    .games {
+      grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    }
+
+    .tiles {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-5);
+    }
+
+    .tile {
+      align-content: start;
+
+      .line {
+        max-width: 26ch;
+      }
+    }
   }
 </style>

@@ -39,7 +39,7 @@
   }
 </script>
 
-<section class="lobby" aria-labelledby="lobby">
+<section class="lobby split" aria-labelledby="lobby">
   {#each knocks.slice(0, 1) as knock (knock.id)}
     <div class="knock" role="alertdialog" aria-labelledby="knock">
       <p id="knock"><strong>{knock.name || 'Someone'}</strong> wants to join with the code.</p>
@@ -61,7 +61,7 @@
 
   {@render children?.()}
 
-  <div class="qr">
+  <div class="qr stage">
     <Qr text={link} label="QR code that opens the invite link" />
   </div>
   <p class="hint">Point their camera at this, or send them the link.</p>
@@ -81,7 +81,7 @@
   .lobby {
     display: grid;
     justify-items: center;
-    gap: var(--space-4);
+    row-gap: var(--space-4);
     text-align: center;
 
     h2 {
@@ -112,6 +112,19 @@
     font: 600 var(--step-4) / 1 var(--font-mono);
     letter-spacing: 0.18em;
     margin-right: -0.18em;
+  }
+
+  @media (min-width: 52rem) {
+    .lobby {
+      --side: 24rem;
+      --board-width: 24rem;
+      justify-items: start;
+      text-align: start;
+    }
+
+    .qr {
+      width: 100%;
+    }
   }
 
   .knock {

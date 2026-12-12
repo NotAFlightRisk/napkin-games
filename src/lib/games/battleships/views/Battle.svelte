@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { MediaQuery } from 'svelte/reactivity';
+  import type { Snippet } from 'svelte';
   import Board from './Board.svelte';
   import Icon from '#lib/ui/Icon.svelte';
+  import { wide } from '#lib/ui/wide.ts';
   import type { Colour } from '#lib/store/settings.svelte.ts';
   import { cellName, layoutCells, type Layout } from '../board.ts';
   import { other, type Seat, type State } from '../game.ts';
@@ -29,6 +30,7 @@
     canFire: boolean;
     queued?: number;
     onfire: (cell: number) => void;
+    children?: Snippet;
   };
   let {
     rules,
@@ -40,10 +42,10 @@
     turnLine,
     canFire,
     queued,
-    onfire
+    onfire,
+    children
   }: Props = $props();
 
-  const wide = new MediaQuery('min-width: 52rem');
   let swapped = $state(false);
 
   const them = $derived(other(seat));
@@ -171,6 +173,8 @@
       {/each}
     </ul>
   </div>
+
+  {@render children?.()}
 </section>
 
 <style>
@@ -179,28 +183,49 @@
     gap: var(--space-4);
 
     @media (min-width: 52rem) {
-      --board-width: min(29rem, 100dvh - 18rem);
-      --label-width: 1.6rem;
-      --label-size: var(--step--1);
-      grid-template-columns: repeat(2, var(--board-width));
-      grid-template-areas: 'head head' 'target own' 'tally own';
+      --board-width: clamp(20rem, 100dvh - 19rem, 44rem);
+      grid-template-columns: repeat(2, minmax(0, var(--board-width)));
       justify-content: center;
-      column-gap: var(--space-7);
+      column-gap: var(--space-6);
 
       .head {
-        grid-area: head;
+        grid-column: 1 / -1;
+        grid-template-columns: 1fr;
+      }
+
+      .status {
+        grid-template-columns: 1fr auto;
+      }
+
+      .calls {
+        grid-auto-flow: column;
+        gap: var(--space-6);
+      }
+    }
+
+    @media (min-width: 80rem) {
+      --board-width: clamp(20rem, 100dvh - 10rem, 44rem);
+      grid-template: auto auto 1fr / var(--side) repeat(2, minmax(0, var(--board-width)));
+
+      .head {
+        grid-column: 1;
       }
 
       .target {
-        grid-area: target;
+        grid-area: 1 / 2 / -1;
       }
 
       .own {
-        grid-area: own;
+        grid-area: 1 / 3 / -1;
       }
 
-      .tally {
-        grid-area: tally;
+      .status {
+        grid-template-columns: 1fr;
+      }
+
+      .calls {
+        grid-auto-flow: row;
+        gap: var(--space-2);
       }
     }
   }

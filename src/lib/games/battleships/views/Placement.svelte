@@ -147,22 +147,24 @@
   onpointercancel={() => (drag = undefined)}
 />
 
-<section class="placing" aria-labelledby="placing">
+<section class="placing split" aria-labelledby="placing">
   <header>
     <h2 id="placing">{heading}</h2>
     <p>Drag ships about, or tap one and then tap where it goes. Tap it twice to turn it.</p>
   </header>
 
-  <Board
-    label="Your waters"
-    {tint}
-    ships={drawn}
-    cellLabel={label}
-    onfire={tap}
-    ondown={grab}
-    grab={(cell) => shipAt(cell) >= 0}
-    onkey={keys}
-  />
+  <div class="stage">
+    <Board
+      label="Your waters"
+      {tint}
+      ships={drawn}
+      cellLabel={label}
+      onfire={tap}
+      ondown={grab}
+      grab={(cell) => shipAt(cell) >= 0}
+      onkey={keys}
+    />
+  </div>
 
   <p class="said" aria-live="polite">{said}</p>
 
@@ -183,12 +185,7 @@
 <style>
   .placing {
     display: grid;
-    justify-items: center;
-    gap: var(--space-4);
-
-    > * {
-      width: 100%;
-    }
+    row-gap: var(--space-4);
   }
 
   header {
@@ -217,5 +214,15 @@
     display: flex;
     justify-content: center;
     gap: var(--space-3);
+  }
+
+  @media (min-width: 52rem) {
+    .said {
+      text-align: start;
+    }
+
+    .actions {
+      justify-content: start;
+    }
   }
 </style>

@@ -164,4 +164,23 @@
       max-width: 62ch;
     }
   }
+
+  @media (min-width: 52rem) {
+    .page {
+      max-width: 62rem;
+    }
+
+    main {
+      gap: var(--space-7);
+    }
+
+    section {
+      grid-template-columns: 16rem 1fr;
+      column-gap: var(--space-7);
+
+      p {
+        grid-column: 2;
+      }
+    }
+  }
 </style>
