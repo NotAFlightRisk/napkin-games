@@ -51,12 +51,12 @@
 {#if match}
   {@render children(match)}
 {:else if problem === 'missing'}
-  <Notice heading="h1" title="Can't find that game">
+  <Notice page heading="h1" title="Can't find that game">
     <p>It isn't saved on this phone. A game lives on the phones it's played on.</p>
     <a class="button primary" href={home}>Start a new one</a>
   </Notice>
 {:else if problem === 'elsewhere'}
-  <Notice heading="h1" title="This game's open in another tab">
+  <Notice page heading="h1" title="This game's open in another tab">
     <p>Carry on there, or bring it over to this one.</p>
     <button type="button" class="button primary" onclick={() => claim(true)}>Play it here</button>
   </Notice>

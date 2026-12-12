@@ -75,12 +75,12 @@
 </svelte:head>
 
 {#if ready && !valid}
-  <Notice heading="h1" title="That code doesn't look right">
+  <Notice page heading="h1" title="That code doesn't look right">
     <p>Codes are five letters and numbers, like K7QXD. Check it with whoever sent it.</p>
     <a class="button primary" href={GAMES[game].path}>Go to {title}</a>
   </Notice>
 {:else if ready}
-  <Notice heading="h1" title="Fancy a game of {title}?">
+  <Notice page heading="h1" title="Fancy a game of {title}?">
     <p>
       {secret
         ? "You've been sent an invite. Pop your name in so they know it's you."

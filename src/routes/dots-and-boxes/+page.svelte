@@ -14,8 +14,8 @@
     rulesLabel,
     type Rules
   } from '#lib/games/dots-and-boxes/rules.ts';
-  import { joinPath } from '#lib/games/index.ts';
-  import { CODE_LENGTH, CODE_PATTERN, LIMITS } from '#lib/net/protocol.ts';
+  import { joinPathFrom } from '#lib/games/index.ts';
+  import { LIMITS } from '#lib/net/protocol.ts';
   import { track } from '#lib/plausible.ts';
   import { save } from '#lib/store/db.svelte.ts';
   import { cleanName, saveSettings, settings } from '#lib/store/settings.svelte.ts';
@@ -107,7 +107,11 @@
   }
 
   // join links have no route of their own, the host serves one page for all of them
-  const join = () => location.assign(joinPath(GAME, code.toUpperCase()));
+  const target = $derived(joinPathFrom(GAME, code));
+
+  const join = () => {
+    if (target) location.assign(target);
+  };
 </script>
 
 <svelte:head>
@@ -187,13 +191,12 @@
         <input
           id="code"
           bind:value={code}
-          maxlength={CODE_LENGTH}
           autocomplete="off"
           autocapitalize="characters"
           spellcheck="false"
           placeholder="K7QXD"
         />
-        <button class="button" disabled={!CODE_PATTERN.test(code.toUpperCase())}>Join</button>
+        <button class="button" disabled={!target}>Join</button>
       </div>
     </form>
   </main>
