@@ -163,6 +163,18 @@ describe('Dots and Boxes across phones', () => {
     }
   });
 
+  it("is done with a game whose code nobody's used", async () => {
+    const room = { code: 'ZZ9ZZ', secret: '', host: false };
+    const names = guestNames('Bo');
+    const match = new Match(
+      newMatch({ mode: 'online', rules: RULES, seats: 2, names, colour: 'plum', room })
+    );
+    phones = [{ name: 'Bo', match }];
+    match.start();
+    await until(() => match.status.kind === 'ended');
+    await until(() => match.record.status === 'done');
+  });
+
   it('moves everyone to a fresh room for a rematch once they all say yes', async () => {
     await seat(3);
     await playOut();

@@ -98,6 +98,7 @@
   const theirs = $derived(match.presence.find((one) => one.seat === them));
   const away = $derived(online && game.phase !== 'over' && theirs !== undefined && !theirs.online);
   const awayLong = $derived(away && now - theirs!.seen > AWAY_LIMIT);
+  const readied = $derived(online ? match.readied : game.ready[seat]);
   const guestIn = $derived(
     match.presence.some((one) => one.seat === 1) || game.ready[1] || game.phase !== 'placing'
   );
@@ -222,7 +223,7 @@
       <h1>Battleships</h1>
       <p>{rulesLabel(record.rules)} rules</p>
     </div>
-    {#if game.phase === 'placing' || game.phase === 'playing'}
+    {#if (game.phase === 'placing' || game.phase === 'playing') && status.kind !== 'ended'}
       <button type="button" class="button quiet" onclick={() => (quitting = true)}>
         <Icon name="flag" /> End
       </button>
@@ -308,7 +309,7 @@
           <button type="button" class="button" onclick={cancel}>Cancel</button>
         {/if}
       </Notice>
-    {:else if game.phase === 'placing' && !game.ready[seat]}
+    {:else if game.phase === 'placing' && !readied}
       {#if canSwap}
         <p class="with">
           Playing with {names[1]}.

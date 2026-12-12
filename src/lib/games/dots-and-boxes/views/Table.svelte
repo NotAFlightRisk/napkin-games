@@ -207,7 +207,7 @@
       <h1>Dots and Boxes</h1>
       <p>{rulesLabel(record.rules)}, {seats} players</p>
     </div>
-    {#if (game.phase === 'waiting' || game.phase === 'playing') && !gone}
+    {#if (game.phase === 'waiting' || game.phase === 'playing') && !gone && status.kind !== 'ended'}
       <button type="button" class="button quiet" onclick={() => (quitting = true)}>
         <Icon name="flag" />
         {online ? 'Leave' : 'End'}

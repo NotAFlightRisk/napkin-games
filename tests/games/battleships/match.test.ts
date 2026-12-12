@@ -95,7 +95,8 @@ const synced = () => {
 const moves = (phone: Phone, t: string, at: number) =>
   phone.match.record.log.filter(({ move }) => move.t === t && 'at' in move && move.at === at);
 
-async function seatTwoPhones() {
+/** A host and whoever's got the code, the link's secret too unless they're a stranger */
+async function ring({ stranger = false } = {}) {
   const ada: Phone = { name: 'Ada', match: undefined! };
   const bo: Phone = { name: 'Bo', match: undefined! };
   phones = [ada, bo];
@@ -109,12 +110,22 @@ async function seatTwoPhones() {
     rules: DEFAULT_RULES,
     names: ['', 'Bo'],
     colours: ['blue', 'plum'],
-    room: { code: hosted.room!.code, secret: hosted.room!.secret, host: false }
+    room: { code: hosted.room!.code, secret: stranger ? '' : hosted.room!.secret, host: false }
   });
   ada.match = new Match(hosted);
   bo.match = new Match(joined);
   for (const { match } of phones) match.start();
-  await until(() => phones.every(({ match }) => match.state.phase === 'placing'));
+  return { ada, bo };
+}
+
+async function sitDown() {
+  const pair = await ring();
+  await until(() => phones.every(({ match }) => match.state.phase === 'placing') && synced());
+  return pair;
+}
+
+async function seatTwoPhones() {
+  const { ada, bo } = await sitDown();
   await ada.match.ready(0);
   await bo.match.ready(1);
   await until(() => phones.every(({ match }) => match.state.phase === 'playing') && synced());
@@ -232,6 +243,54 @@ describe('a crash at each step of a shot', () => {
     const again = aim(next);
     await next.match.fire(again);
     await until(() => synced() && moves(next, 'answer', again).length > 0);
+  });
+});
+
+describe('getting ready', () => {
+  const readies = ({ match }: Phone) => match.record.log.filter(({ move }) => move.t === 'ready');
+
+  it('only seals the fleet once, however many times Ready gets tapped', async () => {
+    const { ada, bo } = await sitDown();
+    await Promise.all([bo.match.ready(1), bo.match.ready(1)]);
+    await bo.match.ready(1);
+    await until(synced);
+    expect(readies(ada)).toHaveLength(1);
+  });
+
+  it("won't move a ship once the fleet's sealed, even offline", async () => {
+    const { bo } = await sitDown();
+    bo.mute = true;
+    await bo.match.ready(1);
+    const sealed = JSON.stringify(bo.match.record.layouts[1]);
+    await bo.match.place(1, []);
+    expect(JSON.stringify(bo.match.record.layouts[1])).toBe(sealed);
+  });
+});
+
+describe('a stranger at the door', () => {
+  it("is done with the game once they're refused", async () => {
+    const { ada, bo } = await ring({ stranger: true });
+    await until(() => ada.match.knocks.length === 1);
+    ada.match.refuse(ada.match.knocks[0].id);
+    await until(() => bo.match.status.kind === 'ended' && bo.match.record.status === 'done');
+    expect(ada.match.record.status).toBe('live');
+  });
+
+  it("leaves the host's door clear when they give up", async () => {
+    const { ada, bo } = await ring({ stranger: true });
+    await until(() => ada.match.knocks.length === 1);
+    bo.match.stop();
+    await until(() => ada.match.knocks.length === 0);
+  });
+
+  it('only shows up once after the host drops out and back', async () => {
+    const { ada } = await ring({ stranger: true });
+    await until(() => ada.match.knocks.length === 1);
+    ada.socket!.close(1006);
+    await until(() => ada.match.status.kind !== 'online');
+    await vi.advanceTimersByTimeAsync(1000);
+    await until(() => ada.match.status.kind === 'online' && ada.match.knocks.length > 0);
+    expect(ada.match.knocks).toHaveLength(1);
   });
 });
 
