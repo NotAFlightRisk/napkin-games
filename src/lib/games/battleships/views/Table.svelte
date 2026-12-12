@@ -216,6 +216,16 @@
 <svelte:document onvisibilitychange={back} />
 <svelte:window ononline={back} onpointerdown={primeSound} />
 
+{#snippet pass()}
+  {#if passing}
+    <div class="pass">
+      <button type="button" class="button primary" onclick={() => (covered = true)}>
+        Pass to {names[active]}
+      </button>
+    </div>
+  {/if}
+{/snippet}
+
 <div class="table" inert={covered}>
   <header class="top">
     <a class="icon" href="/" aria-label="Home"><Icon name="back" /></a>
@@ -325,15 +335,18 @@
         onready={() => match.ready(seat)}
       />
     {:else if game.phase === 'placing'}
-      <section class="waiting" aria-labelledby="waiting">
+      <section class="waiting split" aria-labelledby="waiting">
         <h2 id="waiting">
           {passing ? 'Ready' : `Waiting for ${names[them]} to place their ships`}
         </h2>
-        <Board
-          label="{possessive(names[seat])} fleet"
-          tint="var(--player-{record.colours[seat]})"
-          ships={ships(record.layouts[seat]).map((cells) => ({ cells }))}
-        />
+        <div class="stage">
+          <Board
+            label="{possessive(names[seat])} fleet"
+            tint="var(--player-{record.colours[seat]})"
+            ships={ships(record.layouts[seat]).map((cells) => ({ cells }))}
+          />
+        </div>
+        {@render pass()}
       </section>
     {:else}
       <Battle
@@ -347,15 +360,8 @@
         {canFire}
         {queued}
         onfire={(cell) => match.fire(cell)}
+        children={pass}
       />
-    {/if}
-
-    {#if passing}
-      <div class="pass">
-        <button type="button" class="button primary" onclick={() => (covered = true)}>
-          Pass to {names[active]}
-        </button>
-      </div>
     {/if}
   </main>
 </div>
@@ -388,7 +394,7 @@
     display: grid;
     align-content: start;
     gap: var(--space-4);
-    max-width: var(--page-wide);
+    max-width: var(--page-full);
     min-height: 100dvh;
     margin: 0 auto;
     padding: max(var(--space-3), env(safe-area-inset-top)) var(--gutter)
@@ -403,7 +409,7 @@
     margin: 0 auto;
 
     &:has(:global(.battle)) {
-      max-width: var(--page-wide);
+      max-width: none;
     }
   }
 
@@ -471,13 +477,13 @@
 
   .waiting {
     display: grid;
-    justify-items: center;
-    gap: var(--space-5);
-    text-align: center;
+    row-gap: var(--space-4);
 
     h2 {
+      margin-bottom: var(--space-2);
       font-size: var(--step-2);
       font-weight: 800;
+      text-align: center;
     }
   }
 
@@ -522,5 +528,25 @@
   .choices {
     display: grid;
     gap: var(--space-2);
+  }
+
+  @media (min-width: 52rem) {
+    main {
+      max-width: none;
+    }
+
+    .with {
+      text-align: center;
+    }
+
+    .waiting h2 {
+      text-align: start;
+    }
+
+    .pass {
+      align-self: start;
+      padding: 0 0 var(--space-2);
+      background: none;
+    }
   }
 </style>

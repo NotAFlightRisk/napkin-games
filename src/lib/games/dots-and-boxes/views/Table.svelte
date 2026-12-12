@@ -256,10 +256,19 @@
         {/if}
       </Notice>
     {:else if game.phase === 'over' || gone}
-      <section class="over" aria-labelledby="over">
+      <section class="over split" aria-labelledby="over">
         <h2 id="over">{headline}</h2>
         <Players state={game} {names} {tints} final />
-        <Board {game} size={record.rules.size} {names} {tints} canDraw={false} ondraw={() => {}} />
+        <div class="stage">
+          <Board
+            {game}
+            size={record.rules.size}
+            {names}
+            {tints}
+            canDraw={false}
+            ondraw={() => {}}
+          />
+        </div>
         {#if match.score.some(Boolean)}
           <p class="tally">
             Running score: {names
@@ -326,7 +335,7 @@
         {/if}
       </Notice>
     {:else}
-      <section class="play" aria-label="Game">
+      <section class="play split" aria-label="Game">
         <Players state={game} {names} {tints} />
         <p class="turn" style:--tint={tints[game.turn]}>
           <span class="swatch" aria-hidden="true"></span>
@@ -368,7 +377,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-    max-width: var(--page-wide);
+    max-width: var(--page-full);
     min-height: 100dvh;
     margin: 0 auto;
     padding: max(var(--space-3), env(safe-area-inset-top)) var(--gutter)
@@ -436,7 +445,7 @@
   .play,
   .over {
     display: grid;
-    gap: var(--space-4);
+    row-gap: var(--space-4);
   }
 
   main:has(.play) {
@@ -445,12 +454,11 @@
 
   .play {
     grid-template-rows: auto auto 1fr;
-  }
 
-  .stage {
-    display: grid;
-    align-items: center;
-    padding-bottom: var(--space-6);
+    .stage {
+      align-items: center;
+      padding-bottom: var(--space-6);
+    }
   }
 
   .turn {
@@ -486,5 +494,32 @@
   .choices {
     display: grid;
     gap: var(--space-2);
+  }
+
+  @media (min-width: 52rem) {
+    main {
+      max-width: none;
+    }
+
+    .play,
+    .over {
+      --player-columns: 1;
+    }
+
+    .play .stage {
+      padding: 0;
+    }
+
+    .turn {
+      order: -1;
+      justify-content: start;
+      text-align: start;
+    }
+
+    .over h2,
+    .tally,
+    .hint {
+      text-align: start;
+    }
   }
 </style>

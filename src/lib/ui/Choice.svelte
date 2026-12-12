@@ -5,9 +5,10 @@
     options: Option[];
     value: T;
     stacked?: boolean;
+    note?: string;
     onchange?: () => void;
   };
-  let { legend, options, value = $bindable(), stacked = false, onchange }: Props = $props();
+  let { legend, options, value = $bindable(), stacked = false, note, onchange }: Props = $props();
 
   const id = $props.id();
 </script>
@@ -31,6 +32,7 @@
       </label>
     {/each}
   </div>
+  {#if note}<p class="hint">{note}</p>{/if}
 </fieldset>
 
 <style>
@@ -65,6 +67,10 @@
       gap: var(--space-2);
       padding: 0;
       background: none;
+
+      @container (min-width: 32rem) {
+        grid-auto-flow: column;
+      }
     }
   }
 
@@ -103,6 +109,10 @@
       &.picked {
         border-color: var(--action);
         box-shadow: inset 0 0 0 1px var(--action);
+      }
+
+      @container (min-width: 32rem) {
+        align-content: start;
       }
     }
   }

@@ -7,6 +7,7 @@
   import { fleetOf, type Rules } from '../rules.ts';
   import type { Check } from '../seal.ts';
   import type { Colour } from '#lib/store/settings.svelte.ts';
+  import { wide } from '#lib/ui/wide.ts';
 
   type Props = {
     rules: Rules;
@@ -56,7 +57,7 @@
   });
 </script>
 
-<section class="over" aria-labelledby="over">
+<section class="over split" aria-labelledby="over">
   <header>
     <h2 id="over">{headline}</h2>
     {#if shotsTaken}<p>In {shotsTaken} shots.</p>{/if}
@@ -71,11 +72,11 @@
     <span class="name">{names[1]}</span>
   </p>
 
-  <div class="boards">
+  <div class="boards stage">
     {#each [0, 1] as const as seat (seat)}
       <figure>
         <Board
-          size="small"
+          size={wide.current ? 'big' : 'small'}
           label="{possessive(names[seat])} fleet at the end"
           tint="var(--player-{colours[seat]})"
           ships={ships(seat).map((cells) => ({ cells }))}
@@ -99,7 +100,12 @@
 <style>
   .over {
     display: grid;
-    gap: var(--space-5);
+    row-gap: var(--space-5);
+
+    @media (min-width: 52rem) {
+      --side: 22rem;
+      --stage-width: calc(var(--board-width) * 2);
+    }
   }
 
   header {
@@ -155,8 +161,8 @@
   }
 
   .boards {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: stretch;
     gap: var(--space-4);
 
     figure {

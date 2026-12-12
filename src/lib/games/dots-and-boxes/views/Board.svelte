@@ -172,7 +172,7 @@
 
 <style>
   .board {
-    width: min(100%, 34rem, 62dvh);
+    width: min(100%, var(--board-width, min(34rem, 62dvh)));
     margin: 0 auto;
   }
 

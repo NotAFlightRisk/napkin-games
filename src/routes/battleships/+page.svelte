@@ -1,18 +1,15 @@
 <script lang="ts">
-  import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import Choice from '#lib/ui/Choice.svelte';
-  import Icon from '#lib/ui/Icon.svelte';
+  import NameField from '#lib/ui/NameField.svelte';
+  import StartPage from '#lib/components/StartPage.svelte';
   import RulesSheet from '#lib/games/battleships/views/RulesSheet.svelte';
+  import Sketch from '#lib/games/battleships/views/Sketch.svelte';
   import { LEVELS } from '#lib/games/battleships/describe.ts';
   import type { Level } from '#lib/games/battleships/ai.ts';
   import { hostMatch, newMatch, GAME, type Mode } from '#lib/games/battleships/match.svelte.ts';
   import { DEFAULT_RULES, isRules, rulesLabel, type Rules } from '#lib/games/battleships/rules.ts';
-  import { joinPathFrom } from '#lib/games/index.ts';
-  import { LIMITS } from '#lib/net/protocol.ts';
-  import { track } from '#lib/plausible.ts';
-  import { save } from '#lib/store/db.svelte.ts';
-  import { cleanName, otherColour, saveSettings, settings } from '#lib/store/settings.svelte.ts';
+  import { cleanName, otherColour, settings } from '#lib/store/settings.svelte.ts';
 
   const KEY = 'napkin:battleships';
 
@@ -21,9 +18,6 @@
   let rules: Rules = $state({ ...DEFAULT_RULES });
   let second = $state('');
   let rulesOpen = $state(false);
-  let busy = $state(false);
-  let problem = $state('');
-  let code = $state('');
 
   onMount(() => {
     try {
@@ -50,48 +44,25 @@
     label
   }));
 
-  async function play() {
-    busy = true;
-    problem = '';
+  function create() {
     remember();
-    saveSettings();
     const me = cleanName(settings.name);
     const colours = [settings.colour, otherColour(settings.colour)] as [
       typeof settings.colour,
       typeof settings.colour
     ];
-    try {
-      const record =
-        mode === 'online'
-          ? await hostMatch({ rules, names: [me || 'Player 1', ''], colours })
-          : newMatch({
-              mode,
-              rules,
-              level,
-              colours,
-              names:
-                mode === 'computer'
-                  ? [me || 'You', 'Computer']
-                  : [me || 'Player 1', cleanName(second) || 'Player 2']
-            });
-      await save(record);
-      track('Game started', { mode });
-      await goto(`/battleships/play?game=${record.id}`);
-    } catch {
-      problem =
-        mode === 'online'
-          ? "Couldn't reach the game server. Check your signal and try again."
-          : "Couldn't save the game on this phone. Its storage might be full.";
-      busy = false;
-    }
+    if (mode === 'online') return hostMatch({ rules, names: [me || 'Player 1', ''], colours });
+    return newMatch({
+      mode,
+      rules,
+      level,
+      colours,
+      names:
+        mode === 'computer'
+          ? [me || 'You', 'Computer']
+          : [me || 'Player 1', cleanName(second) || 'Player 2']
+    });
   }
-
-  // join links have no route of their own, the host serves one page for all of them
-  const target = $derived(joinPathFrom(GAME, code));
-
-  const join = () => {
-    if (target) location.assign(target);
-  };
 </script>
 
 <svelte:head>
@@ -103,216 +74,45 @@
   <link rel="canonical" href="https://napkin.peng.ly/battleships" />
 </svelte:head>
 
-<div class="page">
-  <header>
-    <a class="back" href="/" aria-label="Home"><Icon name="back" /></a>
-    <h1>Battleships</h1>
-  </header>
+<StartPage
+  game={GAME}
+  intro="A 10 by 10 grid each. Sink their fleet before they sink yours."
+  {mode}
+  rules={rulesLabel(rules)}
+  onrules={() => (rulesOpen = true)}
+  {create}
+>
+  {#snippet sketch()}<Sketch />{/snippet}
 
-  <main>
-    <p class="intro">A 10 by 10 grid each. Sink their fleet before they sink yours.</p>
+  <Choice legend="Who are you playing?" stacked options={modes} bind:value={mode} />
 
-    <Choice legend="Who are you playing?" stacked options={modes} bind:value={mode} />
-
-    {#if mode === 'computer'}
-      <div class="detail">
-        <Choice legend="How good is it?" options={levels} bind:value={level} />
-        <p class="hint">{LEVELS[level].hint}.</p>
-      </div>
-    {:else if mode === 'local'}
-      <div class="detail names">
-        <label>
-          <span>Player 1</span>
-          <input bind:value={settings.name} maxlength={LIMITS.nameLength} placeholder="Player 1" />
-        </label>
-        <label>
-          <span>Player 2</span>
-          <input bind:value={second} maxlength={LIMITS.nameLength} placeholder="Player 2" />
-        </label>
-      </div>
-    {:else}
-      <div class="detail names">
-        <label>
-          <span>Your name, so they know it's you</span>
-          <input bind:value={settings.name} maxlength={LIMITS.nameLength} placeholder="Player 1" />
-        </label>
-      </div>
-    {/if}
-
-    <button type="button" class="rules" onclick={() => (rulesOpen = true)}>
-      <span class="what">Rules</span>
-      <span class="which">{rulesLabel(rules)}</span>
-      <Icon name="gear" />
-    </button>
-
-    <form
-      class="code"
-      onsubmit={(event) => {
-        event.preventDefault();
-        join();
-      }}
-    >
-      <label for="code">Got a code from someone?</label>
-      <div class="row">
-        <input
-          id="code"
-          bind:value={code}
-          autocomplete="off"
-          autocapitalize="characters"
-          spellcheck="false"
-          placeholder="K7QXD"
-        />
-        <button class="button" disabled={!target}>Join</button>
-      </div>
-    </form>
-  </main>
-
-  <footer>
-    {#if problem}<p class="problem" role="alert">{problem}</p>{/if}
-    <button type="button" class="button primary" disabled={busy} onclick={play}>
-      {busy ? 'Setting up' : 'Play'}
-    </button>
-  </footer>
-</div>
+  {#if mode === 'computer'}
+    <Choice
+      legend="How good is it?"
+      options={levels}
+      note="{LEVELS[level].hint}."
+      bind:value={level}
+    />
+  {:else if mode === 'local'}
+    <div class="names">
+      <NameField label="Player 1" placeholder="Player 1" bind:value={settings.name} />
+      <NameField label="Player 2" placeholder="Player 2" bind:value={second} />
+    </div>
+  {:else}
+    <NameField
+      label="Your name, so they know it's you"
+      placeholder="Player 1"
+      bind:value={settings.name}
+    />
+  {/if}
+</StartPage>
 
 <RulesSheet bind:open={rulesOpen} bind:rules computer={mode === 'computer'} onchange={remember} />
 
 <style>
-  .page {
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: var(--space-5);
-    min-height: 100dvh;
-    max-width: var(--page);
-    margin: 0 auto;
-    padding: max(var(--space-3), env(safe-area-inset-top)) var(--gutter) 0;
-  }
-
-  header {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-
-    h1 {
-      font-size: var(--step-2);
-      font-weight: 850;
-    }
-  }
-
-  .back {
-    display: grid;
-    place-items: center;
-    width: var(--tap);
-    height: var(--tap);
-    margin-left: calc(var(--space-3) * -1);
-    border-radius: 50%;
-    color: var(--text-muted);
-
-    &:hover {
-      background: var(--surface-sunken);
-      color: var(--text);
-    }
-  }
-
-  main {
-    display: grid;
-    align-content: start;
-    gap: var(--space-5);
-  }
-
-  .intro {
-    color: var(--text-muted);
-  }
-
-  .detail {
-    display: grid;
-    gap: var(--space-2);
-  }
-
-  .hint {
-    font-size: var(--step--1);
-    color: var(--text-muted);
-  }
-
   .names {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
     gap: var(--space-4);
-
-    label {
-      display: grid;
-      gap: var(--space-2);
-      font-size: var(--step--1);
-      font-weight: 650;
-      color: var(--text-muted);
-    }
-  }
-
-  input {
-    min-height: var(--tap);
-    padding: 0 var(--space-4);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-m);
-    background: var(--surface-raised);
-    font-size: var(--step-0);
-  }
-
-  .rules {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    min-height: 3.5rem;
-    padding: 0 var(--space-4);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
-    background: var(--surface-raised);
-    text-align: start;
-
-    .what {
-      color: var(--text-muted);
-    }
-
-    .which {
-      flex: 1;
-      font-weight: 700;
-    }
-  }
-
-  .code {
-    display: grid;
-    gap: var(--space-2);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--line);
-
-    label {
-      font-size: var(--step--1);
-      font-weight: 650;
-      color: var(--text-muted);
-    }
-
-    .row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: var(--space-2);
-    }
-
-    input {
-      min-width: 0;
-      font-family: var(--font-mono);
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-    }
-  }
-
-  footer {
-    position: sticky;
-    bottom: 0;
-    display: grid;
-    gap: var(--space-3);
-    padding: var(--space-4) 0 max(var(--space-4), env(safe-area-inset-bottom));
-    background: linear-gradient(to top, var(--surface) 75%, transparent);
-  }
-
-  .problem {
-    color: var(--danger);
-    font-size: var(--step--1);
   }
 </style>
