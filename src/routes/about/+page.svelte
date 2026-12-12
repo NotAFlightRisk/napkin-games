@@ -61,8 +61,8 @@
     <section aria-labelledby="phones">
       <h2 id="phones">Playing across phones</h2>
       <p>
-        One of you starts a game and sends the other a link, a QR code or a five letter code. A link
-        or QR code gets them straight in. With the code, you'll be asked to let them in, so a
+        One of you starts a game and sends the other a link, a QR code or a five-character code. A
+        link or QR code gets them straight in. With the code, you'll be asked to let them in, so a
         stranger guessing codes gets nowhere.
       </p>
       <p>
@@ -82,8 +82,8 @@
       <h2 id="privacy">What we keep</h2>
       <p>
         Games are saved on your phone, not on a server. For two-phone games, the moves pass through
-        our relay with the names you typed, and the room is deleted a day after it opens. Nothing
-        else is stored, and there are no cookies.
+        our relay with the names you typed, and the room is deleted about a day after the last move.
+        Nothing else is stored, and there are no cookies.
       </p>
       {#if counting}
         <p>
