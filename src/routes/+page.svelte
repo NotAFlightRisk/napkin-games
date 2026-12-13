@@ -3,6 +3,7 @@
   import Icon from '#lib/ui/Icon.svelte';
   import Napkin from '#lib/components/Napkin.svelte';
   import SettingsSheet from '#lib/components/SettingsSheet.svelte';
+  import Seo from '#lib/components/Seo.svelte';
   import * as battleships from '#lib/games/battleships/describe.ts';
   import ShipsSketch from '#lib/games/battleships/views/Sketch.svelte';
   import { replay as replayShips } from '#lib/games/battleships/game.ts';
@@ -31,6 +32,20 @@
   };
   let settingsOpen = $state(false);
 
+  const description =
+    'Battleships and Dots and Boxes against the computer, on one phone or across phones. Free, no ads, no account. Send a link or a QR code and play.';
+  const app = { name: 'Napkin Games', url: 'https://napkin.peng.ly/', description };
+  const schema = [
+    { '@type': 'WebSite', ...app },
+    {
+      '@type': 'WebApplication',
+      ...app,
+      applicationCategory: 'GameApplication',
+      operatingSystem: 'Any',
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'GBP' }
+    }
+  ];
+
   onMount(() => {
     takeUpdate();
     live<AnyRecord>()
@@ -39,20 +54,12 @@
   });
 </script>
 
-<svelte:head>
-  <title>Napkin Games: battleships, dots and boxes and other paper games, on your phone</title>
-  <meta
-    name="description"
-    content="Battleships and Dots and Boxes against the computer, on one phone or across phones. Free, no ads, no account. Send a link or a QR code and play."
-  />
-  <meta property="og:title" content="Napkin Games" />
-  <meta
-    property="og:description"
-    content="Battleships and Dots and Boxes with the rules you grew up with. The computer, one phone or a few."
-  />
-  <meta property="og:image" content="https://napkin.peng.ly/og.png" />
-  <link rel="canonical" href="https://napkin.peng.ly/" />
-</svelte:head>
+<Seo
+  title="Napkin Games: Battleships and Dots and Boxes on your phone"
+  {description}
+  path="/"
+  {schema}
+/>
 
 <div class="page">
   <header>

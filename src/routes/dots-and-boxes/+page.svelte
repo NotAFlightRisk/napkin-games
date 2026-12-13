@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import Choice from '#lib/ui/Choice.svelte';
   import NameField from '#lib/ui/NameField.svelte';
+  import Seo from '#lib/components/Seo.svelte';
   import StartPage from '#lib/components/StartPage.svelte';
   import RulesSheet from '#lib/games/dots-and-boxes/views/RulesSheet.svelte';
   import Sketch from '#lib/games/dots-and-boxes/views/Sketch.svelte';
@@ -81,14 +82,11 @@
   }
 </script>
 
-<svelte:head>
-  <title>Dots and Boxes: play online, on one phone or against the computer</title>
-  <meta
-    name="description"
-    content="Free Dots and Boxes for 2 to 4 players, on one phone, across phones or against the computer. No ads, no account."
-  />
-  <link rel="canonical" href="https://napkin.peng.ly/dots-and-boxes" />
-</svelte:head>
+<Seo
+  title="Dots and Boxes: play online, on one phone or against the computer"
+  description="Free Dots and Boxes for 2 to 4 players, on one phone, across phones or against the computer. No ads, no account."
+  path="/dots-and-boxes"
+/>
 
 <StartPage
   game={GAME}
