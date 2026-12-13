@@ -16,7 +16,7 @@
     colours: [Colour, Colour];
     layouts: [Layout | null, Layout | null];
     headline: string;
-    score: [number, number];
+    score: number[];
     checked?: Check;
     checking?: boolean;
     rematchLine?: string;
