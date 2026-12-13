@@ -10,7 +10,7 @@
   import Sheet from '#lib/ui/Sheet.svelte';
   import { catchFocus } from '#lib/ui/focus.ts';
   import { gridOf, lineLabel } from '../board.ts';
-  import { possessive } from '#lib/games/battleships/describe.ts';
+  import { possessive } from '#lib/ui/words.ts';
   import type { State } from '../game.ts';
   import { coloursOf, GAME, type Match } from '../match.svelte.ts';
   import { rulesLabel, RULES_VERSION } from '../rules.ts';

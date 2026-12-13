@@ -17,7 +17,7 @@
     targetMarks
   } from '../marks.ts';
   import { fleetOf, type Rules } from '../rules.ts';
-  import { possessive } from '../describe.ts';
+  import { possessive } from '#lib/ui/words.ts';
 
   type Props = {
     rules: Rules;

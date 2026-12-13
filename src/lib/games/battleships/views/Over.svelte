@@ -3,7 +3,7 @@
   import { cellName, layoutCells, type Layout } from '../board.ts';
   import { other, type Seat, type State } from '../game.ts';
   import { fleetMarks, sunkBy } from '../marks.ts';
-  import { possessive } from '../describe.ts';
+  import { possessive } from '#lib/ui/words.ts';
   import { fleetOf, type Rules } from '../rules.ts';
   import type { Check } from '../seal.ts';
   import type { Colour } from '#lib/store/settings.svelte.ts';

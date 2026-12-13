@@ -12,7 +12,7 @@
   import Sheet from '#lib/ui/Sheet.svelte';
   import { catchFocus } from '#lib/ui/focus.ts';
   import { layoutCells, type Layout } from '../board.ts';
-  import { possessive } from '../describe.ts';
+  import { possessive } from '#lib/ui/words.ts';
   import { other, pending, type Seat, type State } from '../game.ts';
   import type { Match } from '../match.svelte.ts';
   import { fleetOf, rulesLabel, RULES_VERSION } from '../rules.ts';
