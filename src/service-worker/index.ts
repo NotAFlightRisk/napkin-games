@@ -7,7 +7,9 @@ const SHELL = [
   ...immutable.map(({ path }) => path),
   ...assets
     .map(({ path }) => path)
-    .filter((path) => !path.startsWith('_') && !path.startsWith('screenshots/')),
+    .filter(
+      (path) => !path.startsWith('_') && !path.startsWith('screenshots/') && path !== 'og.png'
+    ),
   ...prerendered.map(({ path }) => path)
 ].map((path) => `/${path}`);
 const owned = new Set(SHELL);
