@@ -6,38 +6,22 @@
   import Over from './Over.svelte';
   import Placement from './Placement.svelte';
   import Lobby from '#lib/components/Lobby.svelte';
-  import WrongGame from '#lib/components/WrongGame.svelte';
+  import RoomTrouble from '#lib/components/RoomTrouble.svelte';
+  import TableTop from '#lib/components/TableTop.svelte';
   import Icon from '#lib/ui/Icon.svelte';
   import Notice from '#lib/ui/Notice.svelte';
   import Sheet from '#lib/ui/Sheet.svelte';
   import { catchFocus } from '#lib/ui/focus.ts';
   import { layoutCells, type Layout } from '../board.ts';
-  import { possessive } from '../describe.ts';
+  import { possessive } from '#lib/ui/words.ts';
   import { other, pending, type Seat, type State } from '../game.ts';
   import type { Match } from '../match.svelte.ts';
   import { fleetOf, rulesLabel, RULES_VERSION } from '../rules.ts';
   import { feel, primeSound, stayAwake } from '#lib/feedback.ts';
-  import { isGame } from '#lib/games/index.ts';
-  import { PROTOCOL } from '#lib/net/protocol.ts';
-  import { forceUpdate } from '#lib/update.ts';
 
   let { match }: { match: Match } = $props();
 
   const AWAY_LIMIT = 5 * 60_000;
-  const ENDED = {
-    refused: [
-      "They didn't let you in",
-      'Ask them for the link instead, or start a game of your own.'
-    ],
-    full: ['That game already has two players', 'Ask whoever sent it for a new link.'],
-    gone: [
-      "That game isn't there",
-      "Either the code's not right, or nobody's moved in a day. Check it with whoever sent it, or start a new one."
-    ],
-    swapped: ['The host let someone else in', 'If that was a mistake, ask them for a new link.'],
-    replaced: ["This game's open somewhere else", 'Another tab or phone picked it up.']
-  };
-
   const record = $derived(match.record);
   const game = $derived(match.state);
   const local = $derived(record.mode === 'local');
@@ -148,10 +132,6 @@
     };
   });
 
-  const behind = $derived(
-    status.kind === 'version' && (status.protocol > PROTOCOL || status.rules > RULES_VERSION)
-  );
-
   const keyOf = (last: State['last']) => (last ? `${last.by}:${last.at}` : '');
   let heard = untrack(() => keyOf(match.state.last));
 
@@ -238,57 +218,30 @@
 {/snippet}
 
 <div class="table" inert={covered}>
-  <header class="top">
-    <a class="icon" href="/" aria-label="Home"><Icon name="back" /></a>
-    <div class="title">
-      <h1>Battleships</h1>
-      <p>{rulesLabel(record.rules)} rules</p>
-    </div>
-    {#if (game.phase === 'placing' || game.phase === 'playing') && status.kind !== 'ended'}
-      <button type="button" class="button quiet" onclick={() => (quitting = true)}>
-        <Icon name="flag" /> End
-      </button>
-    {/if}
-  </header>
-
-  {#if banner}
-    <p class="banner" role="status">
-      {banner}
+  <TableTop title="Battleships" subtitle="{rulesLabel(record.rules)} rules" {banner}>
+    {#snippet end()}
+      {#if (game.phase === 'placing' || game.phase === 'playing') && status.kind !== 'ended'}
+        <button type="button" class="button quiet" onclick={() => (quitting = true)}>
+          <Icon name="flag" /> End
+        </button>
+      {/if}
+    {/snippet}
+    {#snippet nudge()}
       {#if awayLong}
         <button type="button" class="button" onclick={() => match.leave(them)}>End the game</button>
       {/if}
-    </p>
-  {/if}
+    {/snippet}
+  </TableTop>
 
   <main bind:this={main}>
-    {#if status.kind === 'ended' && game.phase !== 'over'}
-      {@const [title, line] = ENDED[status.why]}
-      <Notice {title}>
-        <p>{line}</p>
-        {#if status.why === 'replaced'}
-          <button type="button" class="button primary" onclick={() => location.reload()}>
-            Play it here
-          </button>
-        {:else}
-          <a class="button primary" href="/battleships">Start a new game</a>
-        {/if}
-      </Notice>
-    {:else if status.kind === 'version' && status.game !== 'battleships' && isGame(status.game)}
-      <WrongGame game={status.game} code={record.room!.code} onleave={() => match.forget()} />
-    {:else if status.kind === 'version'}
-      <Notice title="One of you needs to update">
-        {#if behind}
-          <p>This phone has an older version of Napkin Games than the game needs.</p>
-          <button type="button" class="button primary" onclick={forceUpdate}>
-            Update this phone
-          </button>
-        {:else}
-          <p>
-            Their phone has an older version. Ask them to reload Napkin Games, then start a new
-            game.
-          </p>
-        {/if}
-      </Notice>
+    {#if (status.kind === 'ended' && game.phase !== 'over') || status.kind === 'version'}
+      <RoomTrouble
+        {status}
+        game="battleships"
+        rules={RULES_VERSION}
+        code={record.room!.code}
+        onleave={() => match.forget()}
+      />
     {:else if game.phase === 'over'}
       <Over
         rules={record.rules}
@@ -422,54 +375,6 @@
     &:has(:global(.battle)) {
       max-width: none;
     }
-  }
-
-  .top {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-
-    .title {
-      flex: 1;
-
-      h1 {
-        font-size: var(--step-1);
-        font-weight: 800;
-      }
-
-      p {
-        font-size: var(--step--1);
-        color: var(--text-muted);
-      }
-    }
-  }
-
-  .icon {
-    display: grid;
-    place-items: center;
-    width: var(--tap);
-    height: var(--tap);
-    margin-left: calc(var(--space-3) * -1);
-    border-radius: 50%;
-    color: var(--text-muted);
-
-    &:hover {
-      background: var(--surface-sunken);
-      color: var(--text);
-    }
-  }
-
-  .banner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-m);
-    background: var(--surface-sunken);
-    font-size: var(--step--1);
-    font-weight: 650;
   }
 
   .with {

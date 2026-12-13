@@ -14,6 +14,7 @@
   import type { MatchRecord as DotsRecord } from '#lib/games/dots-and-boxes/match.svelte.ts';
   import { GAMES, playPath } from '#lib/games/index.ts';
   import { live } from '#lib/store/db.svelte.ts';
+  import { ago } from '#lib/ui/words.ts';
   import { takeUpdate } from '#lib/update.ts';
 
   type AnyRecord = ShipsRecord | DotsRecord;
@@ -91,7 +92,7 @@
                 <span class="what">{GAMES[kind].title}</span>
                 <span class="who">{who}</span>
                 <span class="where">{where}</span>
-                <span class="when">{battleships.ago(game.updated)}</span>
+                <span class="when">{ago(game.updated)}</span>
               </a>
             </li>
           {/each}

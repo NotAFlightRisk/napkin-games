@@ -8,7 +8,8 @@
   import Sketch from '#lib/games/battleships/views/Sketch.svelte';
   import { LEVELS } from '#lib/games/battleships/describe.ts';
   import type { Level } from '#lib/games/battleships/ai.ts';
-  import { hostMatch, newMatch, GAME, type Mode } from '#lib/games/battleships/match.svelte.ts';
+  import { hostMatch, newMatch, GAME } from '#lib/games/battleships/match.svelte.ts';
+  import type { Mode } from '#lib/net/match.svelte.ts';
   import { DEFAULT_RULES, isRules, rulesLabel, type Rules } from '#lib/games/battleships/rules.ts';
   import { cleanName, otherColour, settings } from '#lib/store/settings.svelte.ts';
 

@@ -2,7 +2,7 @@ import { gridOf, type Grid } from './board.ts';
 import type { State } from './game.ts';
 
 export type Level = 'easy' | 'medium' | 'hard';
-export type Seen = Pick<State, 'lines' | 'scores' | 'seats' | 'gone' | 'turn'> & { size: number };
+export type Seen = Pick<State, 'lines' | 'gone'> & { size: number };
 
 type Random = () => number;
 /** A chain or loop of two-sided boxes: how many, and the line to open it with */

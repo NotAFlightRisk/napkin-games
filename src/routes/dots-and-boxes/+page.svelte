@@ -9,7 +9,8 @@
   import { LEVELS } from '#lib/games/dots-and-boxes/describe.ts';
   import type { Level } from '#lib/games/dots-and-boxes/ai.ts';
   import { MAX_SEATS, MIN_SEATS } from '#lib/games/dots-and-boxes/game.ts';
-  import { GAME, hostMatch, newMatch, type Mode } from '#lib/games/dots-and-boxes/match.svelte.ts';
+  import { GAME, hostMatch, newMatch } from '#lib/games/dots-and-boxes/match.svelte.ts';
+  import type { Mode } from '#lib/net/match.svelte.ts';
   import {
     DEFAULT_RULES,
     isRules,
