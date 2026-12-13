@@ -4,7 +4,8 @@
   import Board from './Board.svelte';
   import Players from './Players.svelte';
   import Lobby from '#lib/components/Lobby.svelte';
-  import WrongGame from '#lib/components/WrongGame.svelte';
+  import RoomTrouble from '#lib/components/RoomTrouble.svelte';
+  import TableTop from '#lib/components/TableTop.svelte';
   import Icon from '#lib/ui/Icon.svelte';
   import Notice from '#lib/ui/Notice.svelte';
   import Sheet from '#lib/ui/Sheet.svelte';
@@ -15,28 +16,12 @@
   import { coloursOf, GAME, type Match } from '../match.svelte.ts';
   import { rulesLabel, RULES_VERSION } from '../rules.ts';
   import { feel, primeSound, stayAwake } from '#lib/feedback.ts';
-  import { GAMES, isGame } from '#lib/games/index.ts';
-  import { PROTOCOL } from '#lib/net/protocol.ts';
-  import { forceUpdate } from '#lib/update.ts';
+  import { GAMES } from '#lib/games/index.ts';
 
   let { match }: { match: Match } = $props();
 
   const AWAY_LIMIT = 5 * 60_000;
   const HOME = GAMES[GAME].path;
-  const ENDED = {
-    refused: [
-      "They didn't let you in",
-      'Ask them for the link instead, or start a game of your own.'
-    ],
-    full: ['That game has everyone it needs', 'Ask whoever sent it for a new link.'],
-    gone: [
-      "That game isn't there",
-      "Either the code's not right, or nobody's moved in a day. Check it with whoever sent it, or start a new one."
-    ],
-    swapped: ['The host let someone else in', 'If that was a mistake, ask them for a new link.'],
-    replaced: ["This game's open somewhere else", 'Another tab or phone picked it up.']
-  };
-
   const record = $derived(match.record);
   const game = $derived(match.state);
   const seats = $derived(game.seats || record.seats);
@@ -143,10 +128,6 @@
     return { label: 'Rematch', busy: false, line: keen ? 'They want a rematch' : undefined };
   });
 
-  const behind = $derived(
-    status.kind === 'version' && (status.protocol > PROTOCOL || status.rules > RULES_VERSION)
-  );
-
   const keyOf = (last: State['last']) => (last ? `${last.by}:${last.at}` : '');
   let heard = untrack(() => keyOf(match.state.last));
 
@@ -212,60 +193,33 @@
 <svelte:window ononline={back} onpointerdown={primeSound} onkeydown={primeSound} />
 
 <div class="table">
-  <header class="top">
-    <a class="icon" href="/" aria-label="Home"><Icon name="back" /></a>
-    <div class="title">
-      <h1>Dots and Boxes</h1>
-      <p>{rulesLabel(record.rules)}, {seats} players</p>
-    </div>
-    {#if (game.phase === 'waiting' || game.phase === 'playing') && !gone && status.kind !== 'ended'}
-      <button type="button" class="button quiet" onclick={() => (quitting = true)}>
-        <Icon name="flag" />
-        {online ? 'Leave' : 'End'}
-      </button>
-    {/if}
-  </header>
-
-  {#if banner}
-    <p class="banner" role="status">
-      {banner}
+  <TableTop title="Dots and Boxes" subtitle="{rulesLabel(record.rules)}, {seats} players" {banner}>
+    {#snippet end()}
+      {#if (game.phase === 'waiting' || game.phase === 'playing') && !gone && status.kind !== 'ended'}
+        <button type="button" class="button quiet" onclick={() => (quitting = true)}>
+          <Icon name="flag" />
+          {online ? 'Leave' : 'End'}
+        </button>
+      {/if}
+    {/snippet}
+    {#snippet nudge()}
       {#if awayLong}
         <button type="button" class="button" onclick={() => match.leave(awayLong.seat)}>
           {lastTwo ? 'End the game' : 'Carry on without them'}
         </button>
       {/if}
-    </p>
-  {/if}
+    {/snippet}
+  </TableTop>
 
   <main bind:this={main}>
-    {#if status.kind === 'ended' && game.phase !== 'over'}
-      {@const [title, line] = ENDED[status.why]}
-      <Notice {title}>
-        <p>{line}</p>
-        {#if status.why === 'replaced'}
-          <button type="button" class="button primary" onclick={() => location.reload()}>
-            Play it here
-          </button>
-        {:else}
-          <a class="button primary" href={HOME}>Start a new game</a>
-        {/if}
-      </Notice>
-    {:else if status.kind === 'version' && status.game !== GAME && isGame(status.game)}
-      <WrongGame game={status.game} code={record.room!.code} onleave={() => match.forget()} />
-    {:else if status.kind === 'version'}
-      <Notice title="One of you needs to update">
-        {#if behind}
-          <p>This phone has an older version of Napkin Games than the game needs.</p>
-          <button type="button" class="button primary" onclick={forceUpdate}>
-            Update this phone
-          </button>
-        {:else}
-          <p>
-            Another phone has an older version. Ask them to reload Napkin Games, then start a new
-            game.
-          </p>
-        {/if}
-      </Notice>
+    {#if (status.kind === 'ended' && game.phase !== 'over') || status.kind === 'version'}
+      <RoomTrouble
+        {status}
+        game={GAME}
+        rules={RULES_VERSION}
+        code={record.room!.code}
+        onleave={() => match.forget()}
+      />
     {:else if game.phase === 'over' || gone}
       <section class="over split" aria-labelledby="over">
         <h2 id="over">{headline}</h2>
@@ -403,54 +357,6 @@
     width: 100%;
     max-width: var(--page);
     margin: 0 auto;
-  }
-
-  .top {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-
-    .title {
-      flex: 1;
-
-      h1 {
-        font-size: var(--step-1);
-        font-weight: 800;
-      }
-
-      p {
-        font-size: var(--step--1);
-        color: var(--text-muted);
-      }
-    }
-  }
-
-  .icon {
-    display: grid;
-    place-items: center;
-    width: var(--tap);
-    height: var(--tap);
-    margin-left: calc(var(--space-3) * -1);
-    border-radius: 50%;
-    color: var(--text-muted);
-
-    &:hover {
-      background: var(--surface-sunken);
-      color: var(--text);
-    }
-  }
-
-  .banner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-m);
-    background: var(--surface-sunken);
-    font-size: var(--step--1);
-    font-weight: 650;
   }
 
   .play,
