@@ -69,8 +69,6 @@ export function newMatch({ first, room, ...setup }: Setup): MatchRecord {
 export const hostMatch = async (setup: Omit<Setup, 'room' | 'mode'>) =>
   newMatch({ ...setup, mode: 'online', room: await openRoom(GAME, 2, RULES_VERSION) });
 
-export const loadMatch = (id: string) => load<MatchRecord>(id);
-
 /** Everything the computer would know: its own shots and the replies */
 const seenBy = (state: State, seat: Seat, rules: Rules) => ({
   fleet: fleetOf(rules),
@@ -214,4 +212,10 @@ export class Match extends Plumbing<MatchRecord, Move, State> {
   protected takeSeat(record: MatchRecord, seat: number) {
     if (record.me !== seat) record.layouts = [record.layouts[1], record.layouts[0]];
   }
+}
+
+/** The game saved under this id, ready to play, if this phone has it */
+export async function openMatch(id: string) {
+  const record = await load<MatchRecord>(id);
+  return record && new Match(record);
 }

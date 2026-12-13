@@ -50,8 +50,6 @@ export const hostMatch = async (setup: Omit<Setup, 'room' | 'mode'>) =>
 /** A guest's names before it knows its seat: its own, in the seat it'll most likely get */
 export const guestNames = (mine: string) => ['', mine];
 
-export const loadMatch = (id: string) => load<MatchRecord>(id);
-
 /** Everyone's name, with a stand-in for anyone who didn't type one */
 export const namesOf = ({ names }: MatchRecord, seats: number) =>
   Array.from({ length: seats }, (_, seat) => names[seat] || `Player ${seat + 1}`);
@@ -150,4 +148,10 @@ export class Match extends Plumbing<MatchRecord, Move, State> {
     record.names[record.me] = '';
     record.names[seat] = mine;
   }
+}
+
+/** The game saved under this id, ready to play, if this phone has it */
+export async function openMatch(id: string) {
+  const record = await load<MatchRecord>(id);
+  return record && new Match(record);
 }
