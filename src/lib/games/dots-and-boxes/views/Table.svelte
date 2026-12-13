@@ -8,6 +8,7 @@
   import Icon from '#lib/ui/Icon.svelte';
   import Notice from '#lib/ui/Notice.svelte';
   import Sheet from '#lib/ui/Sheet.svelte';
+  import { catchFocus } from '#lib/ui/focus.ts';
   import { gridOf, lineLabel } from '../board.ts';
   import { possessive } from '#lib/games/battleships/describe.ts';
   import type { State } from '../game.ts';
@@ -53,6 +54,7 @@
   let quitting = $state(false);
   let slow = $state(false);
   let now = $state(Date.now());
+  let main: HTMLElement | undefined = $state();
 
   const names = $derived.by(() => {
     const shown = match.names;
@@ -159,6 +161,15 @@
     void stayAwake(game.phase !== 'over');
   });
 
+  const screen = $derived(`${lobby}:${game.phase}:${gone}`);
+  let shown = untrack(() => screen);
+
+  $effect(() => {
+    if (screen === shown) return;
+    shown = screen;
+    void catchFocus(main);
+  });
+
   $effect(() => {
     if (status.kind !== 'waiting') return;
     const nudge = setTimeout(() => (slow = true), 10_000);
@@ -198,7 +209,7 @@
 </script>
 
 <svelte:document onvisibilitychange={back} />
-<svelte:window ononline={back} onpointerdown={primeSound} />
+<svelte:window ononline={back} onpointerdown={primeSound} onkeydown={primeSound} />
 
 <div class="table">
   <header class="top">
@@ -226,7 +237,7 @@
     </p>
   {/if}
 
-  <main>
+  <main bind:this={main}>
     {#if status.kind === 'ended' && game.phase !== 'over'}
       {@const [title, line] = ENDED[status.why]}
       <Notice {title}>
@@ -335,12 +346,12 @@
         {/if}
       </Notice>
     {:else}
-      <section class="play split" aria-label="Game">
+      <section class="play split" aria-labelledby="turn">
         <Players state={game} {names} {tints} />
-        <p class="turn" style:--tint={tints[game.turn]}>
+        <h2 id="turn" class="turn" style:--tint={tints[game.turn]}>
           <span class="swatch" aria-hidden="true"></span>
           {turnLine}
-        </p>
+        </h2>
         <p class="visually-hidden" aria-live="polite">{lastLine}</p>
         <div class="stage">
           <Board

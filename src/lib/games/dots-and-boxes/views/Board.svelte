@@ -1,6 +1,6 @@
 <script lang="ts">
   import { boxLabel, gridOf, lineLabel } from '../board.ts';
-  import { NOBODY, type State } from '../game.ts';
+  import { NOBODY, openFrom, type State } from '../game.ts';
 
   type Props = {
     game: State;
@@ -32,7 +32,8 @@
     });
   });
 
-  let cursor = $state(0);
+  let picked = $state(0);
+  const cursor = $derived(openFrom(game, picked));
 
   const middles = $derived(
     grid.ends.map(([row, col, row2, col2]) => ({ x: (col + col2) / 2, y: (row + row2) / 2 }))
@@ -69,8 +70,8 @@
     const way = KEYS[event.key];
     if (!way) return;
     event.preventDefault();
-    const from = middles[cursor];
-    let best = cursor;
+    const from = middles[picked];
+    let best = picked;
     let bestScore = Infinity;
     middles.forEach(({ x, y }, line) => {
       const ahead = (x - from.x) * way[0] + (y - from.y) * way[1];
@@ -79,14 +80,14 @@
       const score = ahead + aside * 2;
       if (score < bestScore) [best, bestScore] = [line, score];
     });
-    cursor = best;
+    picked = best;
     (event.currentTarget as HTMLElement)
       .querySelector<SVGElement>(`[data-line="${best}"]`)
       ?.focus();
   }
 
   function pick(line: number) {
-    cursor = line;
+    picked = line;
     if (canDraw && ownerOf(line) === null) ondraw(line);
   }
 
@@ -109,7 +110,7 @@
           class:fresh={game.last?.took.includes(box)}
           style:--tint={tints[owner]}
           role="img"
-          aria-label="{boxLabel(grid, box)}, {names[owner]}'s"
+          aria-label="{boxLabel(grid, box)}, taken by {names[owner]}"
         >
           <rect x={x + 6} y={y + 6} width={STEP - 12} height={STEP - 12} rx="8" />
           <text x={x + EDGE} y={y + EDGE}>{marks[owner]}</text>
@@ -154,6 +155,7 @@
         aria-label={label(line)}
         aria-disabled={!open || !canDraw}
         onclick={() => pick(line)}
+        onfocus={() => (picked = line)}
         onkeydown={(event) => press(event, line)}
       />
       {#if open}

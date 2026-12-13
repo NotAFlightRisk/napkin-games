@@ -4,12 +4,14 @@ import { LIMITS } from '#lib/net/protocol.ts';
 export const COLOURS = ['blue', 'green', 'plum', 'teal', 'gold', 'slate'] as const;
 export type Colour = (typeof COLOURS)[number];
 export type Theme = 'system' | 'light' | 'dark';
+export type Motion = 'reduced' | 'full';
 
 export type Settings = {
   theme: Theme;
   sound: boolean;
   vibrate: boolean;
-  reduceMotion: boolean;
+  /** Left out until someone flips the switch, so the phone's setting wins */
+  motion?: Motion;
   name: string;
   colour: Colour;
   awake: boolean;
@@ -21,7 +23,6 @@ const defaults = (): Settings => ({
   theme: 'system',
   sound: true,
   vibrate: true,
-  reduceMotion: browser && matchMedia('(prefers-reduced-motion: reduce)').matches,
   name: '',
   colour: 'blue',
   awake: true
@@ -40,12 +41,18 @@ export const settings = $state(read());
 
 export const canVibrate = () => browser && 'vibrate' in navigator;
 
+export const reducesMotion = () =>
+  settings.motion
+    ? settings.motion === 'reduced'
+    : browser && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /** Puts the theme and motion choices on the page */
 export function applySettings() {
   const root = document.documentElement;
   if (settings.theme === 'system') delete root.dataset.theme;
   else root.dataset.theme = settings.theme;
-  root.dataset.motion = settings.reduceMotion ? 'reduced' : 'full';
+  if (settings.motion) root.dataset.motion = settings.motion;
+  else delete root.dataset.motion;
   paintBars();
 }
 
