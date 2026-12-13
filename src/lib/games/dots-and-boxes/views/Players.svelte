@@ -73,6 +73,10 @@
     &.gone {
       opacity: 0.55;
     }
+
+    @media (max-width: 21.25rem) {
+      padding-inline: var(--space-2);
+    }
   }
 
   .swatch {
@@ -87,6 +91,10 @@
     font-weight: 700;
     text-overflow: ellipsis;
     white-space: nowrap;
+
+    @media (max-width: 21.25rem) {
+      white-space: normal;
+    }
   }
 
   .note {

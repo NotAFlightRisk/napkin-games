@@ -143,7 +143,8 @@
 
     .name {
       font-weight: 650;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
+      hyphens: auto;
 
       &:last-child {
         text-align: end;
