@@ -69,7 +69,8 @@ jobs:
           RELAY_SENTRY_DSN: ${{ vars.RELAY_SENTRY_DSN }}
           WRANGLER_SEND_METRICS: false
         run: |
-          npx wrangler deploy -c src/relay/wrangler.jsonc --var "SENTRY_DSN:$RELAY_SENTRY_DSN"
+          npx wrangler deploy -c src/relay/wrangler.jsonc --var "SENTRY_DSN:$RELAY_SENTRY_DSN" \
+            --var "SENTRY_RELEASE:$GITHUB_SHA"
           npx wrangler deploy
 
       - name: Check the new build and the relay are live

@@ -136,7 +136,7 @@ export class Room extends DurableObject<Env> {
     try {
       await work();
     } catch (error) {
-      this.ctx.waitUntil(report(error, this.env.SENTRY_DSN));
+      this.ctx.waitUntil(report(error, this.env.SENTRY_DSN, this.env.SENTRY_RELEASE));
       throw error;
     }
   }

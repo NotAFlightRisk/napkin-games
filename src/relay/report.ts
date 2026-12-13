@@ -13,7 +13,7 @@ const frames = (stack = '') =>
     });
 
 /** Logs an error and sends it straight to Bugsink, if there's a DSN, with nothing about who was playing */
-export async function report(error: unknown, dsn = '') {
+export async function report(error: unknown, dsn = '', release = '') {
   console.error(error);
   if (!dsn) return;
   const { name, message, stack } = error instanceof Error ? error : new Error(String(error));
@@ -21,6 +21,7 @@ export async function report(error: unknown, dsn = '') {
   const event = {
     platform: 'javascript',
     level: 'error',
+    release: release || undefined,
     tags: { runtime: 'relay' },
     exception: { values: [{ type: name, value: message, stacktrace: { frames: frames(stack) } }] }
   };

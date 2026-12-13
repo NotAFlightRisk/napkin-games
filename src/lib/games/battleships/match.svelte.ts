@@ -234,7 +234,7 @@ export class Match {
     if (this.online) return this.play(this.record.me, { t: 'rematch' });
     const next = this.successor();
     await save(next);
-    track('Game started', { mode: next.mode });
+    track('Game started', { mode: next.mode, game: GAME });
     await this.commit((record) => {
       record.nextId = next.id;
     });
@@ -415,7 +415,7 @@ export class Match {
         });
         const next = this.successor({ ...ticket, host: true });
         await save(next);
-        track('Game started', { mode: 'online' });
+        track('Game started', { mode: 'online', game: GAME });
         await this.send({ t: 'next', code: ticket.code, secret: ticket.secret }, (current) => {
           current.nextId = next.id;
         });

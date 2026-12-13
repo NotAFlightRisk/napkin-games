@@ -16,6 +16,7 @@ export interface Env {
   CREATE: RateLimit;
   CONNECT: RateLimit;
   SENTRY_DSN: string;
+  SENTRY_RELEASE: string;
 }
 
 const TRIES = 5;
@@ -80,7 +81,7 @@ export default {
     try {
       return await route(request, env);
     } catch (error) {
-      ctx.waitUntil(report(error, env.SENTRY_DSN));
+      ctx.waitUntil(report(error, env.SENTRY_DSN, env.SENTRY_RELEASE));
       return reply(500, 'Something broke on our side');
     }
   }
