@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte';
   import Qr from '#lib/components/Qr.svelte';
   import Icon from '#lib/ui/Icon.svelte';
+  import { catchFocus } from '#lib/ui/focus.ts';
   import { GAMES, joinPath, type GameKey } from '#lib/games/index.ts';
 
   type Knock = { id: string; name: string };
@@ -30,6 +31,12 @@
   const link = $derived(`${location.origin}${joinPath(game, code)}#${secret}`);
   const canShare = 'share' in navigator;
   let copied = $state(false);
+  let section: HTMLElement | undefined = $state();
+
+  function answer(id: string, admit: boolean) {
+    (admit ? onadmit : onrefuse)(id);
+    void catchFocus(section);
+  }
 
   async function share() {
     const invite = { title, text: `Fancy a game of ${title}?`, url: link };
@@ -39,20 +46,20 @@
   }
 </script>
 
-<section class="lobby split" aria-labelledby="lobby">
+<section class="lobby split" aria-labelledby="lobby" bind:this={section}>
   {#each knocks.slice(0, 1) as knock (knock.id)}
-    <div class="knock" role="alertdialog" aria-labelledby="knock">
+    <div class="knock" role="region" aria-labelledby="knock">
       <p id="knock"><strong>{knock.name || 'Someone'}</strong> wants to join with the code.</p>
       <div class="row">
         <button
           type="button"
           class="button primary"
-          onclick={() => onadmit(knock.id)}
+          onclick={() => answer(knock.id, true)}
           {@attach (button) => button.focus()}
         >
           Let them in
         </button>
-        <button type="button" class="button" onclick={() => onrefuse(knock.id)}>No</button>
+        <button type="button" class="button" onclick={() => answer(knock.id, false)}>No</button>
       </div>
     </div>
   {/each}

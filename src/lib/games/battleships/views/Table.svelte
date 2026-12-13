@@ -10,6 +10,7 @@
   import Icon from '#lib/ui/Icon.svelte';
   import Notice from '#lib/ui/Notice.svelte';
   import Sheet from '#lib/ui/Sheet.svelte';
+  import { catchFocus } from '#lib/ui/focus.ts';
   import { layoutCells, type Layout } from '../board.ts';
   import { possessive } from '../describe.ts';
   import { other, pending, type Seat, type State } from '../game.ts';
@@ -59,6 +60,7 @@
   let quitting = $state(false);
   let slow = $state(false);
   let now = $state(Date.now());
+  let main: HTMLElement | undefined = $state();
 
   const seat: Seat = $derived(local ? viewer : me);
   const passing = $derived(local && seat !== active && game.phase !== 'over');
@@ -165,6 +167,15 @@
     void stayAwake(game.phase !== 'over');
   });
 
+  const screen = $derived(`${covered}:${lobby}:${game.phase}:${readied}`);
+  let shown = untrack(() => screen);
+
+  $effect(() => {
+    if (screen === shown) return;
+    shown = screen;
+    void catchFocus(main);
+  });
+
   $effect(() => {
     if (status.kind !== 'waiting') return;
     const nudge = setTimeout(() => (slow = true), 10_000);
@@ -214,7 +225,7 @@
 </script>
 
 <svelte:document onvisibilitychange={back} />
-<svelte:window ononline={back} onpointerdown={primeSound} />
+<svelte:window ononline={back} onpointerdown={primeSound} onkeydown={primeSound} />
 
 {#snippet pass()}
   {#if passing}
@@ -249,7 +260,7 @@
     </p>
   {/if}
 
-  <main>
+  <main bind:this={main}>
     {#if status.kind === 'ended' && game.phase !== 'over'}
       {@const [title, line] = ENDED[status.why]}
       <Notice {title}>

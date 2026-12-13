@@ -6,6 +6,7 @@
   import {
     canVibrate,
     COLOURS,
+    reducesMotion,
     saveSettings,
     settings,
     type Theme
@@ -59,7 +60,7 @@
     <Switch
       label="Reduce motion"
       hint="Marks appear without drawing themselves"
-      bind:checked={settings.reduceMotion}
+      bind:checked={reducesMotion, (on) => (settings.motion = on ? 'reduced' : 'full')}
       onchange={saveSettings}
     />
     <Switch

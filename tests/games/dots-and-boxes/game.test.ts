@@ -3,6 +3,7 @@ import { gridOf, lineLabel, startingLines } from '#lib/games/dots-and-boxes/boar
 import {
   apply,
   NOBODY,
+  openFrom,
   openLines,
   replay,
   type Logged,
@@ -44,6 +45,27 @@ describe('the board', () => {
     expect(startingLines({ size: 4, start: 'american' })).toEqual([]);
     expect(startingLines({ size: 4, start: 'swedish' })).toHaveLength(16);
     expect(startingLines({ size: 4, start: 'icelandic' })).toHaveLength(8);
+  });
+});
+
+describe('the board cursor', () => {
+  it('starts on a line nobody has drawn, even with the Swedish border in', () => {
+    const state = begun(2, { size: 3, start: 'swedish' });
+    expect(state.lines[0]).toBe(NOBODY);
+    expect(state.lines[openFrom(state, 0)]).toBeNull();
+  });
+
+  it('moves on to the next open line once its own is drawn, going round at the end', () => {
+    const state = draw(begun(), 3);
+    expect(openFrom(state, 3)).toBe(4);
+    const last = state.lines.length - 1;
+    expect(openFrom(draw(state, last), last)).toBe(0);
+  });
+
+  it('stays put once every line is drawn', () => {
+    const state = begun();
+    const full = { ...state, lines: state.lines.map(() => NOBODY) };
+    expect(openFrom(full, 5)).toBe(5);
   });
 });
 

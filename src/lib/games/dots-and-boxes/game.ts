@@ -162,3 +162,9 @@ export const replay = (log: Logged[]) =>
 /** Undrawn lines, in board order */
 export const openLines = ({ lines }: State) =>
   lines.flatMap((owner, line) => (owner === null ? [line] : []));
+
+/** The first undrawn line from here on, going round to the start if need be */
+export const openFrom = (state: State, from: number) => {
+  const open = openLines(state);
+  return open.find((line) => line >= from) ?? open[0] ?? from;
+};
