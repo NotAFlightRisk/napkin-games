@@ -1,18 +1,16 @@
 <script lang="ts">
   import Icon from '#lib/ui/Icon.svelte';
+  import Seo from '#lib/components/Seo.svelte';
   import { reporting } from '#lib/report.ts';
 
   const counting = Boolean(import.meta.env.PUBLIC_PLAUSIBLE_SCRIPT);
 </script>
 
-<svelte:head>
-  <title>About Napkin Games: how to play Battleships and Dots and Boxes, and what we keep</title>
-  <meta
-    name="description"
-    content="How to play Battleships and Dots and Boxes, how the games across phones work, and the very short list of what Napkin Games keeps about you."
-  />
-  <link rel="canonical" href="https://napkin.peng.ly/about" />
-</svelte:head>
+<Seo
+  title="About Napkin Games: how to play, and what we keep"
+  description="How to play Battleships and Dots and Boxes, how the games across phones work, and the very short list of what Napkin Games keeps about you."
+  path="/about"
+/>
 
 <div class="page">
   <header>

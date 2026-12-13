@@ -12,7 +12,7 @@
     { "name": "CREATE", "namespace_id": "1101", "simple": { "limit": 10, "period": 60 } },
     { "name": "CONNECT", "namespace_id": "1102", "simple": { "limit": 60, "period": 60 } }
   ],
-  "vars": { "SENTRY_DSN": "" },
+  "vars": { "SENTRY_DSN": "", "SENTRY_RELEASE": "" },
   "routes": [
     { "pattern": "napkin.peng.ly/room", "zone_name": "peng.ly" },
     { "pattern": "napkin.peng.ly/room/*", "zone_name": "peng.ly" }

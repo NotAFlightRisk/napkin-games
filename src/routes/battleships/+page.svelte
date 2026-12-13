@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import Choice from '#lib/ui/Choice.svelte';
   import NameField from '#lib/ui/NameField.svelte';
+  import Seo from '#lib/components/Seo.svelte';
   import StartPage from '#lib/components/StartPage.svelte';
   import RulesSheet from '#lib/games/battleships/views/RulesSheet.svelte';
   import Sketch from '#lib/games/battleships/views/Sketch.svelte';
@@ -65,14 +66,11 @@
   }
 </script>
 
-<svelte:head>
-  <title>Battleships: play online, on one phone or against the computer</title>
-  <meta
-    name="description"
-    content="Free battleships for two phones, one phone or you against the computer. Classic, 1967, Russian and German rules. No ads, no account."
-  />
-  <link rel="canonical" href="https://napkin.peng.ly/battleships" />
-</svelte:head>
+<Seo
+  title="Battleships: play online, on one phone or against the computer"
+  description="Free battleships for two phones, one phone or you against the computer. Classic, 1967, Russian and German rules. No ads, no account."
+  path="/battleships"
+/>
 
 <StartPage
   game={GAME}

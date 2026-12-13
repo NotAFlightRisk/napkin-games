@@ -270,7 +270,8 @@ export function createRelay() {
     ROOM: { getByName: (name: string) => stub(host(name)) },
     CREATE: limiter(PER_MINUTE.CREATE),
     CONNECT: limiter(PER_MINUTE.CONNECT),
-    SENTRY_DSN: ''
+    SENTRY_DSN: '',
+    SENTRY_RELEASE: ''
   };
 
   const fetch = (input: string | URL | Request, init?: RequestInit) => {
