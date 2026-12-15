@@ -5,6 +5,11 @@
 <b>🌐 <a href="https://napkin.peng.ly/">napkin.peng.ly</a></b><br />
 </p>
 
+<p align="center">
+<a href="https://napkin.peng.ly/battleships"><img src="screenshot-battleships.png" width="270" alt="Battleships against the computer, halfway through, with two of its ships sunk and your own fleet in the corner" /></a>
+<a href="https://napkin.peng.ly/dots-and-boxes"><img src="screenshot-dots-and-boxes.png" width="270" alt="Dots and Boxes against the computer on a 4 by 4 board, with most of the boxes claimed" /></a>
+</p>
+
 <details>
   <summary>Contents</summary>
 
